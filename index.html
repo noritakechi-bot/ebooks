@@ -486,7 +486,7 @@ function readSelectedJapanese(){stopSpeech();let t=lastJapaneseSelection||docume
 document.getElementById("pageLeft").addEventListener("click",()=>turnPage("left"));
 document.getElementById("pageRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("kajiiStart")?.addEventListener("click",()=>rendition?.display("w424.xhtml"));
-loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic")});
+loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic");else if(new URLSearchParams(location.search).get("reader")==="statistics")openBook("./Japan_Long_Term_Statistics.epub","other")});
 </script>
 
 </body>
