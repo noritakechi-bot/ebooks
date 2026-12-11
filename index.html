@@ -94,7 +94,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button>
   <button id="pageLeft" >◀ 前へ</button>
-  <button id="pageRight" >次へ ▶</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap" checked> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span><label style="font-size:.85rem"><input type="checkbox" id="paperAnimation" checked> 紙のページめくり</label>
+  <button id="pageRight" >次へ ▶</button><button id="sectionPrev">前の区画</button><button id="sectionNext">次の区画</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap" checked> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span><label style="font-size:.85rem"><input type="checkbox" id="paperAnimation" checked> 紙のページめくり</label>
   <button onclick="saveReaderMark()">☆ しおり</button><button onclick="showReaderStudy('marks')">しおり・履歴</button><button data-genre="english" onclick="showReaderStudy('words')">単語帳</button><button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
@@ -139,27 +139,33 @@ function pageFlipMotion(side,phase){return paperTurn(document.getElementById("vi
 let lastPageLocation=null,turnSerial=0;
 function pageLocation(r){return lastPageLocation}
 function waitPage(p,ms=3500){return new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error("ページの応答がありません")),ms);Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)})})}
-async function turnPage(side){
+let spineCursor=0,spineSequence=[],renderedHref="";
+function spineIndex(href){if(!href)return -1;const clean=x=>{let v=String(x||"").split("#")[0];try{v=decodeURIComponent(v)}catch{}return v.replace(/^\.\//,"")};const h=clean(href);return spineSequence.findIndex(x=>clean(x.href)===h||clean(x.url)===h||clean(x.href).endsWith("/"+h)||h.endsWith("/"+clean(x.href)))}
+function markSpine(href,index){const n=spineIndex(href);if(n>=0)spineCursor=n;else if(Number.isInteger(index)&&index>=0&&index<spineSequence.length)spineCursor=index;renderedHref=href||spineSequence[spineCursor]?.href||""}
+function renderPageFeedback(msg){const node=document.getElementById("pageFeedback");if(node)node.textContent=msg+" ｜ 本文区画 "+(spineCursor+1)+" / "+spineSequence.length}
+async function turnPage(side,forceSection=false){
  if(!rendition||!book||turningPage)return;
- const r=rendition,b=book,serial=++turnSerial,next=pageRTL?side==="left":side==="right";
- document.getElementById("pageFeedback").textContent="ページ移動中…";turningPage=true;const left=document.getElementById("pageLeft"),right=document.getElementById("pageRight");left.disabled=right.disabled=true;
- let motion=null;try{
- const before=pageLocation(r),start=before?.start||{},end=before?.end||{};
- let section;try{section=b.spine.get(start.href??start.index??0)}catch{}
- let adjacent;try{adjacent=section?(next?section.next():section.prev()):null}catch{}
- const displayed=next?end.displayed:start.displayed;
- const atBoundary=displayed&&(next?displayed.page>=displayed.total:displayed.page<=1);
- if(adjacent&&(atBoundary||(next&&/cover|titlepage/i.test(section?.href||""))))await waitPage(r.display(adjacent.href));
- else {let failed=false;try{await waitPage(next?r.next():r.prev())}catch{failed=true}
- await new Promise(resolve=>setTimeout(resolve,180));const after=pageLocation(r);
- const unchanged=!!start.cfi&&start.cfi===after?.start?.cfi&&end.cfi===after?.end?.cfi;
- if((failed||unchanged)&&adjacent)await waitPage(r.display(adjacent.href));
- else if(failed)throw Error("ページ移動に応答がありません");
- else if(unchanged&&!adjacent){status.textContent=next?"最後のページです。":"最初のページです。";return}
+ const r=rendition,serial=++turnSerial,next=pageRTL?side==="left":side==="right",step=next?1:-1;
+ turningPage=true;
+ const left=document.getElementById("pageLeft"),right=document.getElementById("pageRight");left.disabled=right.disabled=true;renderPageFeedback("ページ移動中…");
+ const initialIndex=spineCursor,initialLocation=lastPageLocation;
+ const target=initialIndex+step,adjacent=spineSequence[target];
+ const cfi=loc=>[loc?.start?.cfi,loc?.end?.cfi].filter(Boolean).join("|");
+ async function sectionMove(){if(!adjacent){renderPageFeedback(next?"最後のページです":"最初のページです");return false}await waitPage(r.display(adjacent.href||adjacent.url),5000);markSpine(adjacent.href,target);return true}
+ try{
+ let moved=false;const disp=next?initialLocation?.end?.displayed:initialLocation?.start?.displayed;
+ const boundary=disp&&(next?disp.page>=disp.total:disp.page<=1);
+ if(forceSection||boundary||next&&/cover|titlepage/i.test(spineSequence[initialIndex]?.href||""))moved=await sectionMove();
+ else {
+ let failed=false;try{await waitPage(next?r.next():r.prev(),1800)}catch{failed=true}
+ await new Promise(resolve=>setTimeout(resolve,280));
+ moved=spineCursor!==initialIndex||!!cfi(lastPageLocation)&&cfi(lastPageLocation)!==cfi(initialLocation);
+ if(!moved)moved=await sectionMove();
+ if(failed&&!moved&&adjacent)throw Error("ページ移動に応答がありません");
  }
- if(r===rendition&&serial===turnSerial){status.textContent="";try{const surface=document.getElementById("pageSurface");if(document.getElementById("paperAnimation")?.checked){surface.classList.remove("paper-glow");void surface.offsetWidth;surface.classList.add("paper-glow");setTimeout(()=>surface.classList.remove("paper-glow"),500)}}catch(e){console.warn("Page animation",e)}}
- }catch(e){status.textContent="ページ移動に失敗しました："+e.message;document.getElementById("pageFeedback").textContent=status.textContent}
- finally{try{motion?.cancel()}catch{}turningPage=false;left.disabled=right.disabled=false;if(document.getElementById("pageFeedback").textContent==="ページ移動中…")document.getElementById("pageFeedback").textContent=status.textContent||"ページ移動完了"}
+ if(moved&&r===rendition&&serial===turnSerial){status.textContent="";renderPageFeedback("ページ移動完了");if(document.getElementById("paperAnimation")?.checked){const surface=document.getElementById("pageSurface");surface.classList.remove("paper-glow");void surface.offsetWidth;surface.classList.add("paper-glow");setTimeout(()=>surface.classList.remove("paper-glow"),500)}}
+ }catch(e){status.textContent="ページ移動に失敗しました："+e.message;renderPageFeedback(status.textContent+"（区画送りもお試しください）")}
+ finally{turningPage=false;left.disabled=right.disabled=false}
 }
 function setPageDirection(rtl){pageRTL=rtl;document.getElementById("pageLeft").textContent=rtl?"◀ 次へ":"◀ 前へ";document.getElementById("pageRight").textContent=rtl?"前へ ▶":"次へ ▶";}
 let speechGeneration = 0;
@@ -257,7 +263,7 @@ async function openBook(url,genre="other") {
   reader.dataset.genre=genre;
   document.getElementById("dictPanel").hidden=true;
   document.getElementById("jpPanel").hidden=true;
-  document.getElementById("pageFeedback").textContent="左右の矢印・画面端クリック・スワイプでページ送りします（改訂版35）";
+  document.getElementById("pageFeedback").textContent="左右の矢印・画面端クリック・スワイプでページ送りします（改訂版36）";
   document.getElementById("readerTitle").textContent=genre==="english"?"英語文学リーダー":genre==="classic"?"古典EPUBリーダー":genre==="modern"?"梶井基次郎全集":"電子書籍リーダー";
   document.getElementById("kogoPanel").hidden=true;
   stopSpeech();
@@ -287,8 +293,9 @@ async function openBook(url,genre="other") {
       allowScriptedContent: false
     });
 
-    lastPageLocation=null;
-    rendition.on("relocated",loc=>{lastPageLocation=loc;stopSpeech()});
+    lastPageLocation=null;spineCursor=0;spineSequence=Array.from(book.spine.spineItems||book.spine.items||[]);renderedHref="";
+    rendition.on("rendered",(section)=>{markSpine(section?.href,section?.index)});
+    rendition.on("relocated",loc=>{lastPageLocation=loc;markSpine(loc?.start?.href,loc?.start?.index);stopSpeech()});
  rendition.on("relocated",loc=>{if(loc?.start?.cfi){const h=studyRead("readingHistory");h[studyBookURL]={cfi:loc.start.cfi,href:loc.start.href,date:new Date().toISOString()};studyWrite("readingHistory",h)}});
     rendition.hooks.content.register(contents => {
       const doc = contents.document;
@@ -345,7 +352,7 @@ async function openBook(url,genre="other") {
       if (this.value) rendition.display(this.value);
     };
 
-    status.textContent = "";
+    renderPageFeedback("表示中");status.textContent = "";
 
   } catch (error) {
     status.textContent = "書籍の読み込みに失敗しました：" + (error.message || error);
@@ -533,6 +540,7 @@ async function lookupJapanese(){
 document.getElementById("jpWord").addEventListener("keydown",e=>{if(e.key==="Enter")lookupJapanese()});
 function readSelectedJapanese(){stopSpeech();let t=lastJapaneseSelection||document.getElementById("jpWord").value.trim();if(!t){document.getElementById("speechStatus").textContent="本文を選択してください。";return}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=Number(document.getElementById("speechRate").value);const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;lastUtterance=u;speechSynthesis.speak(u)}
 document.getElementById("pageLeft").addEventListener("click",()=>turnPage("left"));
+document.getElementById("sectionPrev").addEventListener("click",()=>turnPage(pageRTL?"right":"left",true));document.getElementById("sectionNext").addEventListener("click",()=>turnPage(pageRTL?"left":"right",true));
 document.getElementById("edgeLeft").addEventListener("click",()=>turnPage("left"));
 document.getElementById("edgeRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("pageRight").addEventListener("click",()=>turnPage("right"));
