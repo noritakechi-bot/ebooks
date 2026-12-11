@@ -175,7 +175,7 @@ async function loadLibrary() {
  const kateika=genreSection("kateika","家庭科","食品の栄養成分を調べて比較・Excel出力");
  cardTo(kateika,"食品成分表 学習版","57食品｜検索・成分比較・Excel出力",null,"./shokuhin-seibun.html");
  const statistics=genreSection("statistics","社会・統計","統計データから日本の変化を学ぶ");
- cardTo(statistics,"日本長期統計総覧 学習版","教材ファイルは近日追加予定",null,null);
+ cardTo(statistics,"日本の長期統計系列 学習版 合本","人口・世帯／労働・賃金／教育｜EPUBで読む",()=>openBook("./Japan_Long_Term_Statistics.epub","other"));
  const biology=genreSection("biology","理科・生物","動画で顕微鏡観察と生命の仕組みを学ぶ");
  cardTo(biology,"ミクロの世界 — 動画で学ぶ生物観察","3本の動画｜観察ポイント・クイズ・ノート",null,"./biology.html");
  const math=genreSection("math","数学","数・図形・関数・確率を読んで、動かして学ぶ");
@@ -190,7 +190,7 @@ async function loadLibrary() {
  const files=await response.json();
  for(const file of files.filter(f=>f.type==="file"&&/\.epub$/i.test(f.name))){
  const url="./"+encodeURIComponent(file.name), name=file.name.replace(/\.epub$/i,"").replace(/_/g," ");
- if(/makura|nihon.chizu/i.test(file.name))continue;
+ if(/makura|nihon.chizu|Japan_Long_Term_Statistics/i.test(file.name))continue;
  else if(/gift.of.the.magi/i.test(file.name))cardTo(english,"賢者の贈り物 — The Gift of the Magi","英語専用読書モード",()=>openBook(url,"english"));
  else if(/kajii_motojiro_zenshu/i.test(file.name))cardTo(modern,"梶井基次郎全集","近代文学｜EPUBで読む",()=>openBook(url,"modern"));
  else cardTo(other,name,"EPUBで読む",()=>openBook(url,"other"));
