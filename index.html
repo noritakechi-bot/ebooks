@@ -117,6 +117,7 @@ async function loadLibrary() {
   status.textContent = "書籍一覧を読み込み中…";
   const htmlCard = document.createElement("a");
   htmlCard.className = "book"; htmlCard.href = "./makura.html"; htmlCard.style.cssText = "color:#234139;text-decoration:none;text-align:center"; htmlCard.textContent = "📖 枕草子 — HTML版（写本対照・古語辞典）"; library.appendChild(htmlCard);
+  const mapCard = document.createElement("a"); mapCard.className="book"; mapCard.href="./nihon-chizu.html"; mapCard.style.cssText="color:#234139;text-decoration:none;text-align:center"; mapCard.textContent="🗾 日本地図 47都道府県 学習版（HTML）"; library.appendChild(mapCard);
 
   try {
     const response = await fetch(
@@ -149,6 +150,7 @@ async function loadLibrary() {
         title = "賢者の贈り物 — The Gift of the Magi";
       }
 
+      if (file.name.startsWith("nihon-chizu")) title = "日本地図 47都道府県 学習版（EPUB）";
       card.textContent = "📖 " + title;
 
       card.onclick = () =>
@@ -183,7 +185,10 @@ async function openBook(url) {
   fontSize = 100;
 
   try {
-    book = ePub(url, { openAs: "epub" });
+    const response = await fetch(url, {cache:"no-cache"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const bytes = await response.arrayBuffer();
+    book = ePub(bytes, { openAs: "binary" });
 
     rendition = book.renderTo("viewer", {
       width: "100%",
@@ -237,8 +242,7 @@ async function openBook(url) {
     status.textContent = "";
 
   } catch (error) {
-    status.textContent =
-      "書籍の読み込みに失敗しました。";
+    status.textContent = "書籍の読み込みに失敗しました：" + (error.message || error);
   }
 }
 
