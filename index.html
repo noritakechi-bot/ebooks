@@ -81,6 +81,12 @@ button, select {
   <button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
+  <button onclick="readAloud('original')">🔊 原文朗読</button>
+  <button onclick="readAloud('translation')">🔊 現代語訳朗読</button>
+  <button onclick="readAloud('all')">🔊 本文朗読</button>
+  <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
+  <button onclick="stopSpeech()">■ 停止</button>
+  <span id="speechStatus" role="status" aria-live="polite"></span>
 </div>
 <div id="viewer"></div>
 </section>
@@ -91,6 +97,8 @@ button, select {
 let book;
 let rendition;
 let fontSize = 100;
+let speechGeneration = 0;
+let lastUtterance;
 
 const library = document.getElementById("library");
 const reader = document.getElementById("reader");
@@ -149,6 +157,7 @@ async function loadLibrary() {
 }
 
 async function openBook(url) {
+  stopSpeech();
   library.hidden = true;
   reader.hidden = false;
   library.style.display = "none";
@@ -170,6 +179,7 @@ async function openBook(url) {
       allowScriptedContent: false
     });
 
+    rendition.on("relocated", stopSpeech);
     await rendition.display();
 
     const navigation = await book.loaded.navigation;
@@ -204,6 +214,7 @@ function resizeFont(amount) {
 }
 
 function goHome() {
+  stopSpeech();
   if (book) book.destroy();
   book = null;
   rendition = null;
@@ -213,6 +224,58 @@ function goHome() {
   status.textContent = "";
 }
 
+function stopSpeech() {
+  speechGeneration++;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  lastUtterance = null;
+  document.getElementById("speechStatus").textContent = "";
+}
+function readAloud(mode) {
+  stopSpeech();
+  const notice = document.getElementById("speechStatus");
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    notice.textContent = "このブラウザは読み上げに対応していません。";
+    return;
+  }
+  if (!rendition) return;
+  const contents = rendition.getContents();
+  const parts = [];
+  for (const content of contents) {
+    const doc = content.document;
+    if (!doc || !doc.body) continue;
+    const original = doc.querySelector("#original, .original");
+    const translation = doc.querySelector("#translation, .translation");
+    let nodes = mode === "original" ? [original] : mode === "translation" ? [translation] : (original || translation) ? [original, translation] : [doc.body];
+    for (const node of nodes.filter(Boolean)) {
+      const clone = node.cloneNode(true);
+      clone.querySelectorAll("script,style,rt,rp,button,nav").forEach(e => e.remove());
+      let t = clone.textContent.trim();
+      if (t) parts.push({text:t, lang:doc.documentElement.lang || (/[^\x00-\x7F]/.test(t) ? "ja-JP" : "en-US")});
+    }
+  }
+  if (!parts.length) {
+    notice.textContent = "対応する本文がありません。画像のみのページは朗読できません。";
+    return;
+  }
+  const generation = speechGeneration;
+  const queue = parts.flatMap(p => (p.text.match(/[^。！？.!?]+[。！？.!?]*/g) || [p.text]).map(text => ({text, lang:p.lang})));
+  function next() {
+    if (generation !== speechGeneration) return;
+    if (!queue.length) { notice.textContent = "朗読終了"; return; }
+    const p = queue.shift();
+    const u = new SpeechSynthesisUtterance(p.text);
+    u.lang = p.lang === "ja" ? "ja-JP" : p.lang === "en" ? "en-US" : p.lang;
+    u.rate = Number(document.getElementById("speechRate").value);
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));
+    if (voice) u.voice = voice;
+    u.onend = next;
+    u.onerror = event => { if (generation === speechGeneration) notice.textContent = "朗読エラー: " + event.error; };
+    lastUtterance = u;
+    notice.textContent = "朗読中…";
+    speechSynthesis.speak(u);
+  }
+  next();
+}
 loadLibrary();
 </script>
 
