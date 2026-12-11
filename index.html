@@ -89,7 +89,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
   <button onclick="goHome()">書籍一覧</button>
   <button id="pageLeft" >◀ 前へ</button>
   <button id="pageRight" >次へ ▶</button>
-  <button onclick="resizeFont(-10)">A−</button>
+  <button onclick="saveReaderMark()">☆ しおり</button><button onclick="showReaderStudy('marks')">しおり・履歴</button><button data-genre="english" onclick="showReaderStudy('words')">単語帳</button><button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
   <button data-genre="classic" onclick="readAloud('original')">🔊 原文朗読</button>
@@ -103,12 +103,12 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 </div>
 <div id="dictPanel" hidden>
   <strong>英和辞書</strong> <input id="dictWord" aria-label="英単語" placeholder="英単語を入力" />
-  <button onclick="lookupDictionary()">検索</button><button onclick="pronounceDictionary()">🔊 発音</button><button onclick="document.getElementById('dictPanel').hidden=true">閉じる</button>
+  <button onclick="lookupDictionary()">検索</button><button onclick="saveStudyWord()">☆ 単語帳へ</button><button onclick="pronounceDictionary()">🔊 発音</button><button onclick="document.getElementById('dictPanel').hidden=true">閉じる</button>
   <p id="dictResult" role="status">本文の英単語をダブルクリック（または選択）してください。手入力でも検索できます。</p>
   <small>辞書データ：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener">EJDict (CC0)</a></small>
 </div>
 <div id="kogoPanel" hidden><strong>古語辞典</strong> <input id="kogoWord" placeholder="例：をかし" aria-label="古語"/><button onclick="lookupKogo()">検索</button><button onclick="document.getElementById('kogoPanel').hidden=true">閉じる</button><p id="kogoResult" role="status">古語を選択してください。</p><div id="kogoTerms"></div><small>枕草子向けの編集語注・試作。未収録語、文脈による異義があります。</small></div>
-<div id="jpPanel" hidden><strong>国語辞典</strong> <input id="jpWord" placeholder="例：憂鬱" aria-label="日本語の語句"><button onclick="lookupJapanese()">意味検索</button><button onclick="readSelectedJapanese()">🔊 読み上げ</button><button onclick="document.getElementById('jpPanel').hidden=true">閉じる</button><p id="jpResult" role="status">本文をなぞって選択してください。</p><p id="jpLinks"></p><small>日本語版ウィクショナリー（取得できる場合）・外部辞書検索</small></div><div id="viewer"></div>
+<div id="jpPanel" hidden><strong>国語辞典</strong> <input id="jpWord" placeholder="例：憂鬱" aria-label="日本語の語句"><button onclick="lookupJapanese()">意味検索</button><button onclick="readSelectedJapanese()">🔊 読み上げ</button><button onclick="document.getElementById('jpPanel').hidden=true">閉じる</button><p id="jpResult" role="status">本文をなぞって選択してください。</p><p id="jpLinks"></p><small>日本語版ウィクショナリー（取得できる場合）・外部辞書検索</small></div><div id="studyReader" hidden style="padding:12px;background:#f0f5ef;border:1px solid #b9cbbd"><strong id="studyReaderTitle"></strong><div id="studyReaderItems"></div><button id="studyReaderClose">閉じる</button></div><div id="viewer"></div>
 </section>
 
 <p id="status" role="status"></p>
@@ -213,6 +213,7 @@ async function englishStart(bytes){
  try{const z=await JSZip.loadAsync(bytes),p=new DOMParser(),parse=t=>p.parseFromString(t,"application/xml"),tags=(d,n)=>[...d.getElementsByTagNameNS("*",n)];const c=parse(await z.file("META-INF/container.xml").async("string")),path=tags(c,"rootfile")[0].getAttribute("full-path"),opf=parse(await z.file(path).async("string"));const items=new Map(tags(opf,"item").map(i=>[i.getAttribute("id"),i]));const base=path.split("/").slice(0,-1);let fallback;for(const ref of tags(opf,"itemref")){const item=items.get(ref.getAttribute("idref"));if(!item||ref.getAttribute("linear")==="no")continue;const href=item.getAttribute("href");if(!href||/cover|titlepage|nav|toc/i.test(href))continue;const parts=[...base];for(const piece of href.split("/")){if(piece==="..")parts.pop();else if(piece!==".")parts.push(decodeURIComponent(piece))}const f=z.file(parts.join("/"));if(!f)continue;const d=parse(await f.async("string")),body=tags(d,"body")[0];if(!body)continue;const t=body.textContent.trim();const heading=[...tags(d,"title"),...tags(d,"h1"),...tags(d,"h2")].map(e=>e.textContent).join(" ");if(/学習ガイド|学習の手引き|learning[ _-]*guide|study[ _-]*guide|guide/i.test(href+" "+heading))return href;if(!fallback&&(t.match(/[A-Za-z]+/g)||[]).length>=50)fallback=href} return fallback;}catch(e){console.warn("English initial page detection",e)}return undefined
 }
 async function openBook(url,genre="other") {
+ studyBookURL=url;document.getElementById("studyReader").hidden=true;
   setPageDirection(genre==="modern");
   currentIsClassical = genre==="classic";
   reader.dataset.genre=genre;
@@ -248,6 +249,7 @@ async function openBook(url,genre="other") {
     });
 
     rendition.on("relocated", stopSpeech);
+ rendition.on("relocated",loc=>{if(loc?.start?.cfi){const h=studyRead("readingHistory");h[studyBookURL]={cfi:loc.start.cfi,href:loc.start.href,date:new Date().toISOString()};studyWrite("readingHistory",h)}});
     rendition.hooks.content.register(contents => {
       const doc = contents.document;
       let selectTimer;
@@ -317,6 +319,7 @@ function resizeFont(amount) {
 }
 
 function goHome() {
+ document.getElementById("studyReader").hidden=true;
   stopSpeech();
   if (book) book.destroy();
   book = null;
@@ -494,5 +497,14 @@ document.getElementById("kajiiStart")?.addEventListener("click",()=>rendition?.d
 loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic");else if(new URLSearchParams(location.search).get("reader")==="statistics")openBook("./Japan_Long_Term_Statistics.epub","other")});
 </script>
 
-</body>
+<script>
+let studyBookURL="";
+function studyRead(k){try{return JSON.parse(localStorage.getItem("dl-"+k)||"{}")}catch{return {}}}
+function studyWrite(k,v){try{localStorage.setItem("dl-"+k,JSON.stringify(v));return true}catch{return false}}
+function studyNotice(t){document.getElementById("speechStatus").textContent=t}
+function saveReaderMark(){const loc=rendition?.currentLocation();Promise.resolve(loc).then(l=>{if(!l?.start?.cfi){studyNotice("本文を開いてください");return}const all=studyRead("marks"),a=all[studyBookURL]||[];if(!a.some(x=>x.cfi===l.start.cfi))a.unshift({cfi:l.start.cfi,href:l.start.href,date:new Date().toISOString()});all[studyBookURL]=a;studyNotice(studyWrite("marks",all)?"しおりを保存しました":"保存できませんでした")})}
+function saveStudyWord(){const w=dictInput.value.trim().toLowerCase(),meaning=document.getElementById("dictResult").textContent;if(!w||!meaning.startsWith(w+"\n")&&!meaning.startsWith(w+"（")){studyNotice("辞書の検索結果を確認してください");return}const a=studyRead("words");a[w]=meaning;studyNotice(studyWrite("words",a)?"単語帳に登録しました":"保存できませんでした")}
+function showReaderStudy(mode){const p=document.getElementById("studyReader"),list=document.getElementById("studyReaderItems");p.hidden=false;list.replaceChildren();document.getElementById("studyReaderTitle").textContent=mode==="words"?"英単語帳":"しおり・最終閲覧位置";const button=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;return b};const row=(label,...bs)=>{const e=document.createElement("p");e.append(document.createTextNode(label+"　"),...bs);list.append(e)};if(mode==="words"){const a=studyRead("words");for(const [w,m] of Object.entries(a)){const detail=document.createElement("span");detail.hidden=true;detail.textContent=m;row(w,button("意味を見る",()=>detail.hidden=!detail.hidden),button("発音",()=>{dictInput.value=w;pronounceDictionary()}),button("削除",()=>{delete a[w];studyWrite("words",a);showReaderStudy(mode)}),detail)}}else{const h=studyRead("readingHistory")[studyBookURL];if(h)row("最終閲覧："+h.href,button("移動",()=>rendition?.display(h.cfi)));const a=studyRead("marks"),marks=a[studyBookURL]||[];marks.forEach((m,i)=>row("しおり "+(i+1)+"："+m.href,button("移動",()=>rendition?.display(m.cfi)),button("削除",()=>{marks.splice(i,1);studyWrite("marks",a);showReaderStudy(mode)})))}if(!list.children.length)list.textContent="登録はまだありません。"}
+document.getElementById("studyReaderClose").onclick=()=>document.getElementById("studyReader").hidden=true;
+</script></body>
 </html>
