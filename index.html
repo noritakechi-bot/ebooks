@@ -145,6 +145,9 @@ async function loadLibrary() {
  }catch(e){status.textContent="EPUB一覧を取得できませんでした。専用HTML版は利用できます。"}
 }
 
+async function englishStart(bytes){
+ try{const z=await JSZip.loadAsync(bytes),p=new DOMParser(),parse=t=>p.parseFromString(t,"application/xml"),tags=(d,n)=>[...d.getElementsByTagNameNS("*",n)];const c=parse(await z.file("META-INF/container.xml").async("string")),path=tags(c,"rootfile")[0].getAttribute("full-path"),opf=parse(await z.file(path).async("string"));const items=new Map(tags(opf,"item").map(i=>[i.getAttribute("id"),i]));const base=path.split("/").slice(0,-1);for(const ref of tags(opf,"itemref")){const item=items.get(ref.getAttribute("idref"));if(!item||ref.getAttribute("linear")==="no")continue;const href=item.getAttribute("href");if(!href||/cover|titlepage|nav|toc/i.test(href))continue;const parts=[...base];for(const piece of href.split("/")){if(piece==="..")parts.pop();else if(piece!==".")parts.push(decodeURIComponent(piece))}const f=z.file(parts.join("/"));if(!f)continue;const d=parse(await f.async("string")),body=tags(d,"body")[0];if(!body)continue;const t=body.textContent.trim();if((t.match(/[A-Za-z]+/g)||[]).length>=50)return href} }catch(e){console.warn("English initial page detection",e)}return undefined
+}
 async function openBook(url,genre="other") {
   setPageDirection(genre==="modern");
   currentIsClassical = genre==="classic";
@@ -170,7 +173,7 @@ async function openBook(url,genre="other") {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const bytes = await response.arrayBuffer();
     book = ePub(bytes, { openAs: "binary" });
-    await book.ready;
+    await book.opened;
     setPageDirection(genre==="modern" || book.package?.metadata?.direction==="rtl" || book.packaging?.metadata?.direction==="rtl");
 
     rendition = book.renderTo("viewer", {
@@ -209,13 +212,18 @@ async function openBook(url,genre="other") {
       const selection = contents.document.getSelection();
       if (selection) handleWordSelection(selection.toString());
     });
-    await rendition.display();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(genre==="english"){
+      const start=await englishStart(bytes);
+      try{await rendition.display(start || book.spine.first()?.href);}catch(error){console.warn("Initial English display",error);await rendition.display();}
+    }else await rendition.display();
 
     const navigation = await book.loaded.navigation;
     const toc = document.getElementById("toc");
 
     toc.innerHTML = '<option value="">目次</option>';
 
+    if(genre==="english" && book.spine.first()){const cover=document.createElement("option");cover.textContent="最初のページ（表紙・扉）";cover.value=book.spine.first().href;toc.appendChild(cover);}
     navigation.toc.forEach(chapter => {
       const option = document.createElement("option");
       option.textContent = chapter.label.trim();
