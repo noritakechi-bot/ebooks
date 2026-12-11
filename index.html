@@ -61,7 +61,7 @@ button, select {
 #status {
   text-align: center;
 }
-</style>
+#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}</style>
 </head>
 
 <body>
@@ -86,7 +86,14 @@ button, select {
   <button onclick="readAloud('all')">🔊 本文朗読</button>
   <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
   <button onclick="stopSpeech()">■ 停止</button>
+  <button onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
   <span id="speechStatus" role="status" aria-live="polite"></span>
+</div>
+<div id="dictPanel" hidden>
+  <strong>英和辞書</strong> <input id="dictWord" aria-label="英単語" placeholder="英単語を入力" />
+  <button onclick="lookupDictionary()">検索</button><button onclick="pronounceDictionary()">🔊 発音</button><button onclick="document.getElementById('dictPanel').hidden=true">閉じる</button>
+  <p id="dictResult" role="status">本文の英単語を選択してください。</p>
+  <small>辞書データ：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener">EJDict (CC0)</a></small>
 </div>
 <div id="viewer"></div>
 </section>
@@ -180,6 +187,13 @@ async function openBook(url) {
     });
 
     rendition.on("relocated", stopSpeech);
+    rendition.on("selected", (cfiRange, contents) => {
+      const selected = contents.window.getSelection().toString().trim();
+      if (/^[A-Za-z][A-Za-z'’-]{0,63}$/.test(selected)) {
+        document.getElementById("dictWord").value = selected;
+        lookupDictionary();
+      }
+    });
     await rendition.display();
 
     const navigation = await book.loaded.navigation;
@@ -275,6 +289,59 @@ function readAloud(mode) {
     speechSynthesis.speak(u);
   }
   next();
+}
+const dictCache = new Map();
+let dictRequest = 0;
+const dictInput = document.getElementById("dictWord");
+dictInput.addEventListener("keydown", e => { if (e.key === "Enter") lookupDictionary(); });
+async function dictionaryLetter(letter) {
+  if (!dictCache.has(letter)) {
+    const response = await fetch("https://raw.githubusercontent.com/kujirahand/EJDict/master/src/" + letter + ".txt");
+    if (!response.ok) throw new Error("辞書データを読み込めませんでした");
+    const raw = await response.text();
+    const map = new Map();
+    for (const line of raw.split(/\r?\n/)) {
+      const [head, ...rest] = line.split("\t");
+      if (!head || !rest.length) continue;
+      for (const key of head.split(",")) {
+        const k = key.trim().toLowerCase();
+        const def = rest.join("\t").trim();
+        if (k && def) map.set(k, map.has(k) ? map.get(k) + "\n" + def : def);
+      }
+    }
+    dictCache.set(letter, map);
+  }
+  return dictCache.get(letter);
+}
+async function lookupDictionary() {
+  const panel = document.getElementById("dictPanel");
+  const result = document.getElementById("dictResult");
+  panel.hidden = false;
+  const request = ++dictRequest;
+  const word = dictInput.value.trim().toLowerCase().replace(/’/g, "'");
+  if (!/^[a-z][a-z'-]{0,63}$/.test(word)) { result.textContent = "英単語を入力してください。"; return; }
+  result.textContent = "辞書を検索中…";
+  try {
+    const map = await dictionaryLetter(word[0]);
+    if (request !== dictRequest) return;
+    const roots = [word];
+    if (word.endsWith("ies")) roots.push(word.slice(0,-3)+"y");
+    if (word.endsWith("s")) roots.push(word.slice(0,-1));
+    if (word.endsWith("es")) roots.push(word.slice(0,-2));
+    if (word.endsWith("ed")) roots.push(word.slice(0,-2),word.slice(0,-1));
+    if (word.endsWith("ing")) roots.push(word.slice(0,-3),word.slice(0,-3)+"e");
+    const hit = roots.find(w => map.has(w));
+    result.textContent = hit ? hit + (hit !== word ? "（原形候補）" : "") + "\n" + map.get(hit) : "見つかりませんでした。原形や綴りを確認してください。";
+  } catch (e) {
+    if (request === dictRequest) result.textContent = "辞書の取得に失敗しました。通信環境をご確認ください。";
+  }
+}
+function pronounceDictionary() {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  stopSpeech();
+  const u = new SpeechSynthesisUtterance(dictInput.value.trim());
+  u.lang = "en-US";
+  window.speechSynthesis.speak(u);
 }
 loadLibrary();
 </script>
