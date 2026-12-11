@@ -76,14 +76,14 @@ button, select {
 <section id="reader" hidden><h2 id="readerTitle" style="text-align:center"></h2>
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button>
-  <button id="pageLeft" onclick="turnPage(\'left\')">◀ 前へ</button>
-  <button id="pageRight" onclick="turnPage(\'right\')">次へ ▶</button>
+  <button id="pageLeft" >◀ 前へ</button>
+  <button id="pageRight" >次へ ▶</button>
   <button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
   <button data-genre="classic" onclick="readAloud('original')">🔊 原文朗読</button>
   <button data-genre="classic" onclick="readAloud('translation')">🔊 現代語訳朗読</button>
-  <button onclick="readAloud('all')">🔊 本文朗読</button><button data-genre="modern" onclick="rendition.display(\'w424.xhtml\')">本文へ</button><button data-genre="modern" onclick="readSelectedJapanese()">🔊 選択箇所を朗読</button><button data-genre="modern" onclick="openJpDictionary()">国語辞典</button>
+  <button onclick="readAloud('all')">🔊 本文朗読</button><button id="kajiiStart" data-genre="modern">本文へ</button><button data-genre="modern" onclick="readSelectedJapanese()">🔊 選択箇所を朗読</button><button data-genre="modern" onclick="openJpDictionary()">国語辞典</button>
   <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
   <button onclick="stopSpeech()">■ 停止</button>
   <button data-genre="english" onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
@@ -445,6 +445,9 @@ async function lookupJapanese(){
 }
 document.getElementById("jpWord").addEventListener("keydown",e=>{if(e.key==="Enter")lookupJapanese()});
 function readSelectedJapanese(){stopSpeech();let t=lastJapaneseSelection||document.getElementById("jpWord").value.trim();if(!t){document.getElementById("speechStatus").textContent="本文を選択してください。";return}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=Number(document.getElementById("speechRate").value);const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;lastUtterance=u;speechSynthesis.speak(u)}
+document.getElementById("pageLeft").addEventListener("click",()=>turnPage("left"));
+document.getElementById("pageRight").addEventListener("click",()=>turnPage("right"));
+document.getElementById("kajiiStart")?.addEventListener("click",()=>rendition?.display("w424.xhtml"));
 loadLibrary();
 </script>
 
