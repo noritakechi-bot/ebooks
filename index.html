@@ -165,8 +165,7 @@ async function loadLibrary() {
  const files=await response.json();
  for(const file of files.filter(f=>f.type==="file"&&/\.epub$/i.test(f.name))){
  const url="./"+encodeURIComponent(file.name), name=file.name.replace(/\.epub$/i,"").replace(/_/g," ");
- if(/makura/i.test(file.name))cardTo(classic,"枕草子（EPUB）","EPUBで読む",()=>openBook(url,"classic"));
- else if(/nihon.chizu/i.test(file.name))cardTo(geography,"日本地図（EPUB）",file.name+" ｜ ダウンロード",null,url);
+ if(/makura|nihon.chizu/i.test(file.name))continue;
  else if(/gift.of.the.magi/i.test(file.name))cardTo(english,"賢者の贈り物 — The Gift of the Magi","英語専用読書モード",()=>openBook(url,"english"));
  else if(/kajii_motojiro_zenshu/i.test(file.name))cardTo(modern,"梶井基次郎全集","近代文学｜EPUBで読む",()=>openBook(url,"modern"));
  else cardTo(other,name,"EPUBで読む",()=>openBook(url,"other"));
@@ -458,7 +457,7 @@ function readSelectedJapanese(){stopSpeech();let t=lastJapaneseSelection||docume
 document.getElementById("pageLeft").addEventListener("click",()=>turnPage("left"));
 document.getElementById("pageRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("kajiiStart")?.addEventListener("click",()=>rendition?.display("w424.xhtml"));
-loadLibrary();
+loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic")});
 </script>
 
 </body>
