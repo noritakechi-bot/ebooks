@@ -120,7 +120,7 @@ async function loadLibrary() {
  const classic=genreSection("classic","古典文学","写本・原文・現代語訳を対照して読む");
  const english=genreSection("english","英語文学","英和辞書・発音・朗読で学ぶ");
  const geography=genreSection("geography","地図・地理","地図拡大・移動・クイズ");
- const modern=genreSection("modern","日本近代文学","日本語の小説・随筆を読む");
+ const modern=genreSection("modern","近代文学","日本語の小説・随筆を読む");
  const other=genreSection("other","その他の書籍","汎用EPUBリーダー");
  cardTo(classic,"枕草子","専用HTMLビューア｜写本拡大・古語辞典",null,"./makura.html");
  cardTo(geography,"日本地図 47都道府県 学習版","専用HTMLビューア｜拡大・全画面・クイズ",null,"./nihon-chizu.html");
@@ -134,7 +134,7 @@ async function loadLibrary() {
  if(/makura/i.test(file.name))cardTo(classic,"枕草子（EPUB）","EPUBで読む",()=>openBook(url,"classic"));
  else if(/nihon.chizu/i.test(file.name))cardTo(geography,"日本地図（EPUB）",file.name+" ｜ ダウンロード",null,url);
  else if(/gift.of.the.magi/i.test(file.name))cardTo(english,"賢者の贈り物 — The Gift of the Magi","英語専用読書モード",()=>openBook(url,"english"));
- else if(/kajii_motojiro_zenshu/i.test(file.name))cardTo(modern,"梶井基次郎全集","日本近代文学｜EPUBで読む",()=>openBook(url,"modern"));
+ else if(/kajii_motojiro_zenshu/i.test(file.name))cardTo(modern,"梶井基次郎全集","近代文学｜EPUBで読む",()=>openBook(url,"modern"));
  else cardTo(other,name,"EPUBで読む",()=>openBook(url,"other"));
  }
  if(!other.children.length)document.getElementById("other").hidden=true;
