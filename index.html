@@ -61,7 +61,7 @@ button, select {
 #status {
   text-align: center;
 }
-#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}</style>
+#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}</style>
 </head>
 
 <body>
@@ -87,6 +87,7 @@ button, select {
   <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
   <button onclick="stopSpeech()">■ 停止</button>
   <button onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
+  <button onclick="openKogo()">古語辞典</button>
   <span id="speechStatus" role="status" aria-live="polite"></span>
 </div>
 <div id="dictPanel" hidden>
@@ -95,6 +96,7 @@ button, select {
   <p id="dictResult" role="status">本文の英単語をダブルクリック（または選択）してください。手入力でも検索できます。</p>
   <small>辞書データ：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener">EJDict (CC0)</a></small>
 </div>
+<div id="kogoPanel" hidden><strong>古語辞典</strong> <input id="kogoWord" placeholder="例：をかし" aria-label="古語"/><button onclick="lookupKogo()">検索</button><button onclick="document.getElementById('kogoPanel').hidden=true">閉じる</button><p id="kogoResult" role="status">古語を選択してください。</p><div id="kogoTerms"></div><small>枕草子向けの編集語注・試作。未収録語、文脈による異義があります。</small></div>
 <div id="viewer"></div>
 </section>
 
@@ -164,6 +166,8 @@ async function loadLibrary() {
 }
 
 async function openBook(url) {
+  currentIsClassical = /makura/i.test(url);
+  document.getElementById("kogoPanel").hidden=true;
   stopSpeech();
   library.hidden = true;
   reader.hidden = false;
@@ -191,15 +195,24 @@ async function openBook(url) {
       const doc = contents.document;
       const pick = () => {
         const selection = doc.getSelection();
-        if (selection) handleDictionarySelection(selection.toString());
+        if (selection) handleWordSelection(selection.toString());
       };
       doc.addEventListener("mouseup", pick);
       doc.addEventListener("dblclick", pick);
+      doc.addEventListener("click", e => {
+        if (doc.getSelection()?.toString().trim()) return;
+        if (!currentIsClassical || e.target.closest("a,button")) return;
+        const r=doc.caretRangeFromPoint?.(e.clientX,e.clientY);
+        if (!r || r.startContainer.nodeType!==3) return;
+        const t=r.startContainer.textContent, p=r.startOffset;
+        const hit=kogoKeys.find(k=>{let i=t.indexOf(k);while(i>=0){if(i<=p&&p<=i+k.length)return true;i=t.indexOf(k,i+1)}return false});
+        if(hit){document.getElementById("kogoWord").value=hit;lookupKogo();}
+      });
       doc.addEventListener("touchend", () => setTimeout(pick, 300));
     });
     rendition.on("selected", (cfiRange, contents) => {
       const selection = contents.document.getSelection();
-      if (selection) handleDictionarySelection(selection.toString());
+      if (selection) handleWordSelection(selection.toString());
     });
     await rendition.display();
 
@@ -365,6 +378,32 @@ function pronounceDictionary() {
   const u = new SpeechSynthesisUtterance(dictInput.value.trim());
   u.lang = "en-US";
   window.speechSynthesis.speak(u);
+}
+const kogoEntries=[["あけぼの","名詞","夜が明け始めるころ。","春の明け方の美しさをいう。"],["やうやう","副詞","次第に、だんだん。","現代仮名遣い：ようよう。"],["山ぎは","名詞","山に接する空の部分。","山際。"],["紫だち","動詞","紫がかる。","「紫だつ」の連用形。"],["たなびき","動詞","横に長く広がる。","「たなびく」の連用形。"],["さらなり","形容動詞","言うまでもない。","当然であるという意。"],["闇","名詞","月のない暗い夜。",""],["なほ","副詞","やはり、なお。","現代仮名遣い：なお。"],["飛びちがひ","動詞","飛び交う。","「飛びちがふ」の連用形。"],["をかし","形容詞","趣がある、美しい、おもしろい。","シク活用。文脈で訳し分ける。"],["あはれなり","形容動詞","しみじみと心に響く。","ナリ活用。"],["あはれ","感動・名詞","しみじみとした感動。",""],["雁","名詞","かり。渡り鳥の一種。",""],["つらね","動詞","列を作って並ぶ。","「つらぬ」の連用形。"],["見ゆる","動詞","見える。","下二段活用「見ゆ」の連体形。"],["日入りはてて","連語","日が完全に沈んで。",""],["さらでも","連語","そうでなくても。",""],["いと","副詞","たいそう、とても。","程度を強める。"],["つきづきし","形容詞","似つかわしい、ふさわしい。","シク活用。"],["ゆるび","動詞","緩む。","「ゆるぶ」の連用形。"],["火桶","名詞","炭火を入れて暖を取る器。","ひをけ。"],["わろし","形容詞","よくない、見劣りする。","ク活用。"],["ころ","名詞","時期、季節。",""],["折","名詞","時、機会。",""],["まいて","副詞","まして、なおさら。",""],["けしき","名詞","様子、気配。",""],["装束","名詞","衣服、身支度。","しょうぞく。"],["青馬","名詞","正月七日の青馬を見る宮中行事に用いる馬。","あをうま。"],["殿上人","名詞","殿上に昇ることを許された宮廷の人。","てんじょうびと。"],["舎人","名詞","宮中などで奉仕する人。","とねり。"],["御門","名詞","宮中の門、または天皇。","文脈による。"],["粥杖","名詞","正月十五日に用いた粥をかき混ぜる杖。",""],["節供","名詞","節日に供える食物、または節日の行事。",""],["まゐり","動詞","参上する、差し上げる。","「まゐる」の連用形。"],["女房","名詞","宮廷などに仕える女性。",""],["ことわり","名詞","道理、もっともなこと。",""],["ねたし","形容詞","悔しい、憎らしい。",""],["申文","名詞","官職などを求める申請文書。","まうしぶみ。"],["除目","名詞","朝廷で官職を任命する行事。","じもく。"],["給ふ","動詞","お与えになる、なさる。","尊敬語。補助動詞にもなる。"],["ほととぎす","名詞","初夏に鳴く鳥。",""],["法師","名詞","僧。",""],["俗人","名詞","出家していない人。",""],["心ばへ","名詞","心の持ちよう、性質。",""],["心苦し","形容詞","気の毒だ、つらい。",""],["大進","名詞","律令制の官職名。","だいじん。"],["中宮","名詞","天皇の后の称号。","ちゅうぐう。"],["心もとなし","形容詞","待ち遠しい、不安だ。",""],["おぼゆ","動詞","思われる、感じられる。",""],["めでたし","形容詞","すばらしい、立派だ。",""],["すさまじ","形容詞","興ざめだ、殺風景だ。",""],["うつくし","形容詞","かわいらしい、いとしい。","現代語の意味と異なることがある。"],["なまめかし","形容詞","優美だ、上品だ。",""],["つとめて","名詞","早朝。",""],["つごもり","名詞","月末。",""],["やむごとなし","形容詞","高貴だ、並々でない。",""],["いみじ","形容詞","程度が甚だしい。","よい意味・悪い意味の両方。"],["べし","助動詞","推量・当然・意志・可能・命令など。","文脈で判断する。"],["けり","助動詞","過去・詠嘆。",""],["なり","助動詞","断定、または伝聞・推定。","接続と文脈で判別。"],["たり","助動詞","完了・存続、または断定。","接続で判別。"]];
+const kogoMap=new Map(kogoEntries.map(e=>[e[0],e]));
+const kogoKeys=[...kogoMap.keys()].sort((a,b)=>b.length-a.length);
+let currentIsClassical=false;
+const kogoInput=document.getElementById("kogoWord");
+kogoInput.addEventListener("keydown",e=>{if(e.key==="Enter")lookupKogo()});
+function handleWordSelection(value){
+ const word=value.trim();
+ if (/^[A-Za-z][A-Za-z'’-]{0,63}$/.test(word)) return handleDictionarySelection(word);
+ if(currentIsClassical && /[ぁ-ゖァ-ヺ一-龯]/.test(word) && word.length<=40){
+   kogoInput.value=word.replace(/[。、「」]/g,""); lookupKogo();
+ }
+}
+function openKogo(){
+ document.getElementById("kogoPanel").hidden=false;
+ const box=document.getElementById("kogoTerms");box.replaceChildren();
+ const text=(rendition?.getContents()||[]).map(c=>c.document.querySelector("#original,.original")?.textContent||c.document.body?.textContent||"").join(" ");
+ const found=kogoKeys.filter(k=>text.includes(k));
+ for(const k of found){const b=document.createElement("button");b.textContent=k;b.onclick=()=>{kogoInput.value=k;lookupKogo()};box.append(b)}
+}
+function lookupKogo(){
+ openKogo(); const word=kogoInput.value.trim(),r=document.getElementById("kogoResult");
+ const e=kogoMap.get(word);
+ if(e) r.textContent=e[0]+"｜"+e[1]+"\n"+e[2]+(e[3]?"\n語注："+e[3]:"");
+ else {const matches=kogoKeys.filter(k=>word.includes(k)||k.includes(word)).slice(0,5);r.textContent=word?(matches.length?"完全一致なし。候補："+matches.join("、"):"未収録の古語です。"):"古語を入力してください。";}
 }
 loadLibrary();
 </script>
