@@ -115,6 +115,8 @@ const status = document.getElementById("status");
 
 async function loadLibrary() {
   status.textContent = "書籍一覧を読み込み中…";
+  const htmlCard = document.createElement("a");
+  htmlCard.className = "book"; htmlCard.href = "./makura.html"; htmlCard.style.cssText = "color:#234139;text-decoration:none;text-align:center"; htmlCard.textContent = "📖 枕草子 — HTML版（写本対照・古語辞典）"; library.appendChild(htmlCard);
 
   try {
     const response = await fetch(
