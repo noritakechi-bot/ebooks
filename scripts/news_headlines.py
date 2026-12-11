@@ -6,7 +6,6 @@ from urllib.parse import urlparse
 
 feeds = [
     ("BBC News Japan", "https://feeds.bbci.co.uk/japanese/rss.xml"),
-    ("内閣府", "https://www.cao.go.jp/rss/news.rdf"),
 ]
 def field(item, tag):
     for child in item:
@@ -28,7 +27,7 @@ for source, url in feeds:
                 continue
             items.append({"source": source, "title": title, "url": link})
             count += 1
-            if count == 7:
+            if count == 14:
                 break
     except Exception as e:
         print(source, str(e))
