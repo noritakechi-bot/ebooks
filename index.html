@@ -61,7 +61,7 @@ button, select {
 #status {
   text-align: center;
 }
-#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}#library{display:block;max-width:1450px;margin:auto}.genre{margin:0 0 26px;padding:18px;background:#fff;border-radius:12px;border:1px solid #ddd}.genre h2{margin:0;color:#234139}.genre p{color:#59645d;margin:6px 0 14px}.genre-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.book{display:flex;flex-direction:column;gap:8px;text-align:left;color:#234139;text-decoration:none;font:inherit}.book span{font-size:.85em;color:#64716a}#reader:not([data-genre="classic"]) [data-genre="classic"],#reader:not([data-genre="english"]) [data-genre="english"]{display:none}#reader[data-genre="english"] #viewer{max-width:1000px}#reader[data-genre="english"] #toolbar{background:#e5eef5}#reader:not([data-genre="modern"]) [data-genre="modern"]{display:none}#jpPanel{max-width:900px;margin:8px auto;padding:14px;background:white;border:1px solid #b3c5bb;border-radius:8px}#jpPanel[hidden]{display:none}#jpWord{padding:8px;max-width:65%}#jpResult{white-space:pre-wrap;line-height:1.65}#jpLinks a{color:#234139;margin-right:16px}#reader[data-genre="modern"] #viewer{max-width:1100px}</style>
+#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}#library{display:block;max-width:1450px;margin:auto}.genre{margin:0 0 26px;padding:18px;background:#fff;border-radius:12px;border:1px solid #ddd}.genre h2{margin:0;color:#234139}.genre p{color:#59645d;margin:6px 0 14px}.genre-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.book{display:flex;flex-direction:column;gap:8px;text-align:left;color:#234139;text-decoration:none;font:inherit}.book span{font-size:.85em;color:#64716a}#reader:not([data-genre="classic"]) [data-genre="classic"],#reader:not([data-genre="english"]) [data-genre="english"]{display:none}#reader[data-genre="english"] #viewer{max-width:1000px}#reader[data-genre="english"] #toolbar{background:#e5eef5}#reader:not([data-genre="modern"]) [data-genre="modern"]{display:none}#jpPanel{max-width:900px;margin:8px auto;padding:14px;background:white;border:1px solid #b3c5bb;border-radius:8px}#jpPanel[hidden]{display:none}#jpWord{padding:8px;max-width:65%}#jpResult{white-space:pre-wrap;line-height:1.65}#jpLinks a{color:#234139;margin-right:16px}#reader[data-genre="modern"] #viewer{max-width:1100px}#jpPanel{position:fixed;right:16px;bottom:16px;width:min(440px,calc(100vw - 40px));max-height:55vh;overflow:auto;z-index:100;box-shadow:0 6px 24px #0003;margin:0;box-sizing:border-box}#jpPanel button{margin:3px}#jpPanel input{width:80%}</style>
 </head>
 
 <body>
@@ -76,8 +76,8 @@ button, select {
 <section id="reader" hidden><h2 id="readerTitle" style="text-align:center"></h2>
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button>
-  <button onclick="rendition.prev()">◀ 前へ</button>
-  <button onclick="rendition.next()">次へ ▶</button>
+  <button id="pageLeft" onclick="turnPage(\'left\')">◀ 前へ</button>
+  <button id="pageRight" onclick="turnPage(\'right\')">次へ ▶</button>
   <button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
@@ -106,6 +106,9 @@ button, select {
 let book;
 let rendition;
 let fontSize = 100;
+let pageRTL=false;
+function turnPage(side){if(!rendition)return;const next=pageRTL?side==="left":side==="right";return next?rendition.next():rendition.prev()}
+function setPageDirection(rtl){pageRTL=rtl;document.getElementById("pageLeft").textContent=rtl?"◀ 次へ":"◀ 前へ";document.getElementById("pageRight").textContent=rtl?"前へ ▶":"次へ ▶";}
 let speechGeneration = 0;
 let lastUtterance;
 
@@ -143,6 +146,7 @@ async function loadLibrary() {
 }
 
 async function openBook(url,genre="other") {
+  setPageDirection(genre==="modern");
   currentIsClassical = genre==="classic";
   reader.dataset.genre=genre;
   document.getElementById("dictPanel").hidden=true;
@@ -166,6 +170,8 @@ async function openBook(url,genre="other") {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const bytes = await response.arrayBuffer();
     book = ePub(bytes, { openAs: "binary" });
+    await book.ready;
+    setPageDirection(genre==="modern" || book.package?.metadata?.direction==="rtl" || book.packaging?.metadata?.direction==="rtl");
 
     rendition = book.renderTo("viewer", {
       width: "100%",
@@ -177,12 +183,17 @@ async function openBook(url,genre="other") {
     rendition.on("relocated", stopSpeech);
     rendition.hooks.content.register(contents => {
       const doc = contents.document;
+      let selectTimer;
       const pick = () => {
-        const selection = doc.getSelection();
-        if (selection) handleWordSelection(selection.toString());
+        const value=(doc.getSelection?.() || contents.window?.getSelection?.())?.toString().trim();
+        if(value) handleWordSelection(value);
       };
-      doc.addEventListener("mouseup", pick);
-      doc.addEventListener("dblclick", pick);
+      const delayedPick=()=>{clearTimeout(selectTimer);selectTimer=setTimeout(pick,180)};
+      doc.addEventListener("selectionchange",delayedPick);
+      doc.addEventListener("pointerup",delayedPick,true);
+      doc.addEventListener("mouseup",delayedPick,true);
+      doc.addEventListener("dblclick",delayedPick,true);
+      contents.window?.addEventListener("mouseup",delayedPick,true);
       doc.addEventListener("click", e => {
         if (doc.getSelection()?.toString().trim()) return;
         if (!currentIsClassical || e.target.closest("a,button")) return;
@@ -369,8 +380,8 @@ let currentIsClassical=false;
 const kogoInput=document.getElementById("kogoWord");
 kogoInput.addEventListener("keydown",e=>{if(e.key==="Enter")lookupKogo()});
 function handleWordSelection(value){
- const word=value.trim();
- if(reader.dataset.genre==="modern" && /[ぁ-ゖァ-ヺ一-龯]/.test(word) && word.length<=80){lastJapaneseSelection=word;document.getElementById("jpWord").value=word;lookupJapanese();return;}
+ const word=value.trim().replace(/\s+/g,"");
+ if(reader.dataset.genre==="modern" && /[ぁ-ゖァ-ヺ一-龯]/.test(word)){lastJapaneseSelection=word;document.getElementById("jpWord").value=word.slice(0,80);lookupJapanese();return;}
  if (reader.dataset.genre==="english" && /^[A-Za-z][A-Za-z'’-]{0,63}$/.test(word)) return handleDictionarySelection(word);
  if(currentIsClassical && /[ぁ-ゖァ-ヺ一-龯]/.test(word) && word.length<=40){
    kogoInput.value=word.replace(/[。、「」]/g,""); lookupKogo();
