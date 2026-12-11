@@ -83,7 +83,7 @@ button, select {
   <select id="toc" aria-label="目次"></select>
   <button data-genre="classic" onclick="readAloud('original')">🔊 原文朗読</button>
   <button data-genre="classic" onclick="readAloud('translation')">🔊 現代語訳朗読</button>
-  <button onclick="readAloud('all')">🔊 本文朗読</button><button data-genre="modern" onclick="readSelectedJapanese()">🔊 選択箇所を朗読</button><button data-genre="modern" onclick="openJpDictionary()">国語辞典</button>
+  <button onclick="readAloud('all')">🔊 本文朗読</button><button data-genre="modern" onclick="rendition.display(\'w424.xhtml\')">本文へ</button><button data-genre="modern" onclick="readSelectedJapanese()">🔊 選択箇所を朗読</button><button data-genre="modern" onclick="openJpDictionary()">国語辞典</button>
   <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
   <button onclick="stopSpeech()">■ 停止</button>
   <button data-genre="english" onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
@@ -107,7 +107,8 @@ let book;
 let rendition;
 let fontSize = 100;
 let pageRTL=false;
-function turnPage(side){if(!rendition)return;const next=pageRTL?side==="left":side==="right";return next?rendition.next():rendition.prev()}
+let turningPage=false;
+async function turnPage(side){if(!rendition||turningPage)return;const next=pageRTL?side==="left":side==="right";if(reader.dataset.genre!=="modern")return next?rendition.next():rendition.prev();turningPage=true;try{const before=rendition.currentLocation();const index=before?.start?.index??0;const href=before?.start?.href||"";const adjacent=book.spine.get(index+(next?1:-1));if(next&&/cover\.xhtml/i.test(href||book.spine.get(index)?.href||"")){if(adjacent)await rendition.display(adjacent.href);return}const op=next?rendition.next():rendition.prev();await op;await new Promise(r=>setTimeout(r,180));const after=rendition.currentLocation();if(before?.start?.cfi===after?.start?.cfi&&before?.end?.cfi===after?.end?.cfi&&adjacent){await rendition.display(adjacent.href)}}catch(e){status.textContent="ページ移動に失敗しました："+e.message}finally{turningPage=false}}
 function setPageDirection(rtl){pageRTL=rtl;document.getElementById("pageLeft").textContent=rtl?"◀ 次へ":"◀ 前へ";document.getElementById("pageRight").textContent=rtl?"前へ ▶":"次へ ▶";}
 let speechGeneration = 0;
 let lastUtterance;
