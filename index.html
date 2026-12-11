@@ -108,7 +108,28 @@ let rendition;
 let fontSize = 100;
 let pageRTL=false;
 let turningPage=false;
-async function turnPage(side){if(!rendition||turningPage)return;const next=pageRTL?side==="left":side==="right";if(reader.dataset.genre!=="modern")return next?rendition.next():rendition.prev();turningPage=true;try{const before=rendition.currentLocation();const index=before?.start?.index??0;const href=before?.start?.href||"";const adjacent=book.spine.get(index+(next?1:-1));if(next&&/cover\.xhtml/i.test(href||book.spine.get(index)?.href||"")){if(adjacent)await rendition.display(adjacent.href);return}const op=next?rendition.next():rendition.prev();await op;await new Promise(r=>setTimeout(r,180));const after=rendition.currentLocation();if(before?.start?.cfi===after?.start?.cfi&&before?.end?.cfi===after?.end?.cfi&&adjacent){await rendition.display(adjacent.href)}}catch(e){status.textContent="ページ移動に失敗しました："+e.message}finally{turningPage=false}}
+async function turnPage(side){
+ if(!rendition||!book||turningPage)return;
+ const next=pageRTL?side==="left":side==="right";turningPage=true;
+ const left=document.getElementById("pageLeft"),right=document.getElementById("pageRight");left.disabled=right.disabled=true;
+ try{
+  const before=await Promise.resolve(rendition.currentLocation());const start=before?.start||{},end=before?.end||{};
+  let section=book.spine.get(start.href||start.index||0);
+  const adjacent=section?(next?section.next():section.prev()):null;
+  const page=next?end.displayed:start.displayed;
+  const boundary=next?page&&page.page>=page.total:page&&page.page<=1;
+  if(boundary&&adjacent){await rendition.display(adjacent.href);return}
+  if(next&&/cover|titlepage/i.test(section?.href||"")&&adjacent){await rendition.display(adjacent.href);return}
+  await (next?rendition.next():rendition.prev());
+  await new Promise(r=>setTimeout(r,220));
+  const after=await Promise.resolve(rendition.currentLocation());
+  if(start.cfi===after?.start?.cfi&&end.cfi===after?.end?.cfi){
+    if(adjacent)await rendition.display(adjacent.href);
+    else status.textContent=next?"最後のページです。":"最初のページです。";
+  }
+ }catch(e){status.textContent="ページ移動に失敗しました："+e.message}
+ finally{turningPage=false;left.disabled=right.disabled=false}
+}
 function setPageDirection(rtl){pageRTL=rtl;document.getElementById("pageLeft").textContent=rtl?"◀ 次へ":"◀ 前へ";document.getElementById("pageRight").textContent=rtl?"前へ ▶":"次へ ▶";}
 let speechGeneration = 0;
 let lastUtterance;
