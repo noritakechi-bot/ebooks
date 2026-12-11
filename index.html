@@ -88,7 +88,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button>
   <button id="pageLeft" >◀ 前へ</button>
-  <button id="pageRight" >次へ ▶</button>
+  <button id="pageRight" >次へ ▶</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap"> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span>
   <button onclick="saveReaderMark()">☆ しおり</button><button onclick="showReaderStudy('marks')">しおり・履歴</button><button data-genre="english" onclick="showReaderStudy('words')">単語帳</button><button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
@@ -212,6 +212,24 @@ async function loadLibrary() {
 async function englishStart(bytes){
  try{const z=await JSZip.loadAsync(bytes),p=new DOMParser(),parse=t=>p.parseFromString(t,"application/xml"),tags=(d,n)=>[...d.getElementsByTagNameNS("*",n)];const c=parse(await z.file("META-INF/container.xml").async("string")),path=tags(c,"rootfile")[0].getAttribute("full-path"),opf=parse(await z.file(path).async("string"));const items=new Map(tags(opf,"item").map(i=>[i.getAttribute("id"),i]));const base=path.split("/").slice(0,-1);let fallback;for(const ref of tags(opf,"itemref")){const item=items.get(ref.getAttribute("idref"));if(!item||ref.getAttribute("linear")==="no")continue;const href=item.getAttribute("href");if(!href||/cover|titlepage|nav|toc/i.test(href))continue;const parts=[...base];for(const piece of href.split("/")){if(piece==="..")parts.pop();else if(piece!==".")parts.push(decodeURIComponent(piece))}const f=z.file(parts.join("/"));if(!f)continue;const d=parse(await f.async("string")),body=tags(d,"body")[0];if(!body)continue;const t=body.textContent.trim();const heading=[...tags(d,"title"),...tags(d,"h1"),...tags(d,"h2")].map(e=>e.textContent).join(" ");if(/学習ガイド|学習の手引き|learning[ _-]*guide|study[ _-]*guide|guide/i.test(href+" "+heading))return href;if(!fallback&&(t.match(/[A-Za-z]+/g)||[]).length>=50)fallback=href} return fallback;}catch(e){console.warn("English initial page detection",e)}return undefined
 }
+function installPageGestures(doc){
+ if(!doc||doc.documentElement.dataset.pageGestures)return;
+ doc.documentElement.dataset.pageGestures="1";
+ doc.documentElement.style.touchAction="pan-y pinch-zoom";
+ let start=null,ignoreClickUntil=0;
+ const interactive=e=>e.target?.closest?.("a,button,input,select,textarea,label,video,audio,[contenteditable],[role=button]");
+ const selected=()=>!doc.getSelection?.()?.isCollapsed;
+ doc.addEventListener("touchstart",e=>{start=null;if(e.touches.length!==1||interactive(e)||selected())return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,time:Date.now(),id:t.identifier}}, {passive:true});
+ doc.addEventListener("touchmove",e=>{if(e.touches.length!==1)start=null},{passive:true});
+ doc.addEventListener("touchcancel",()=>{start=null},{passive:true});
+ doc.addEventListener("touchend",e=>{const a=start;start=null;if(!a||interactive(e)||selected()||e.touches.length)return;const t=[...e.changedTouches].find(t=>t.identifier===a.id);if(!t)return;const dx=t.clientX-a.x,dy=t.clientY-a.y,elapsed=Date.now()-a.time;let side=null;
+ if(elapsed<850&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)side=dx<0?"right":"left";
+ else if(document.getElementById("edgeTap")?.checked&&elapsed<250&&Math.abs(dx)<10&&Math.abs(dy)<10){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;if(t.clientX<w*.12)side="left";else if(t.clientX>w*.88)side="right"}
+ if(side){if(e.cancelable)e.preventDefault();ignoreClickUntil=Date.now()+500;turnPage(side)}
+ },{passive:false,capture:true});
+ doc.addEventListener("click",e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
+
 async function openBook(url,genre="other") {
  studyBookURL=url;previousStudyLocation=studyRead("readingHistory")[url];document.getElementById("studyReader").hidden=true;
   setPageDirection(genre==="modern");
@@ -252,6 +270,7 @@ async function openBook(url,genre="other") {
  rendition.on("relocated",loc=>{if(loc?.start?.cfi){const h=studyRead("readingHistory");h[studyBookURL]={cfi:loc.start.cfi,href:loc.start.href,date:new Date().toISOString()};studyWrite("readingHistory",h)}});
     rendition.hooks.content.register(contents => {
       const doc = contents.document;
+      installPageGestures(doc);
       let selectTimer;
       const pick = () => {
         const value=(doc.getSelection?.() || contents.window?.getSelection?.())?.toString().trim();
