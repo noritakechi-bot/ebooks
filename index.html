@@ -61,7 +61,7 @@ button, select {
 #status {
   text-align: center;
 }
-#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}#library{display:block;max-width:1450px;margin:auto}.genre{margin:0 0 26px;padding:18px;background:#fff;border-radius:12px;border:1px solid #ddd}.genre h2{margin:0;color:#234139}.genre p{color:#59645d;margin:6px 0 14px}.genre-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.book{display:flex;flex-direction:column;gap:8px;text-align:left;color:#234139;text-decoration:none;font:inherit}.book span{font-size:.85em;color:#64716a}#reader:not([data-genre="classic"]) [data-genre="classic"],#reader:not([data-genre="english"]) [data-genre="english"]{display:none}#reader[data-genre="english"] #viewer{max-width:1000px}#reader[data-genre="english"] #toolbar{background:#e5eef5}</style>
+#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}#library{display:block;max-width:1450px;margin:auto}.genre{margin:0 0 26px;padding:18px;background:#fff;border-radius:12px;border:1px solid #ddd}.genre h2{margin:0;color:#234139}.genre p{color:#59645d;margin:6px 0 14px}.genre-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.book{display:flex;flex-direction:column;gap:8px;text-align:left;color:#234139;text-decoration:none;font:inherit}.book span{font-size:.85em;color:#64716a}#reader:not([data-genre="classic"]) [data-genre="classic"],#reader:not([data-genre="english"]) [data-genre="english"]{display:none}#reader[data-genre="english"] #viewer{max-width:1000px}#reader[data-genre="english"] #toolbar{background:#e5eef5}#reader:not([data-genre="modern"]) [data-genre="modern"]{display:none}#jpPanel{max-width:900px;margin:8px auto;padding:14px;background:white;border:1px solid #b3c5bb;border-radius:8px}#jpPanel[hidden]{display:none}#jpWord{padding:8px;max-width:65%}#jpResult{white-space:pre-wrap;line-height:1.65}#jpLinks a{color:#234139;margin-right:16px}#reader[data-genre="modern"] #viewer{max-width:1100px}</style>
 </head>
 
 <body>
@@ -83,7 +83,7 @@ button, select {
   <select id="toc" aria-label="目次"></select>
   <button data-genre="classic" onclick="readAloud('original')">🔊 原文朗読</button>
   <button data-genre="classic" onclick="readAloud('translation')">🔊 現代語訳朗読</button>
-  <button onclick="readAloud('all')">🔊 本文朗読</button>
+  <button onclick="readAloud('all')">🔊 本文朗読</button><button data-genre="modern" onclick="readSelectedJapanese()">🔊 選択箇所を朗読</button><button data-genre="modern" onclick="openJpDictionary()">国語辞典</button>
   <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
   <button onclick="stopSpeech()">■ 停止</button>
   <button data-genre="english" onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
@@ -97,7 +97,7 @@ button, select {
   <small>辞書データ：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener">EJDict (CC0)</a></small>
 </div>
 <div id="kogoPanel" hidden><strong>古語辞典</strong> <input id="kogoWord" placeholder="例：をかし" aria-label="古語"/><button onclick="lookupKogo()">検索</button><button onclick="document.getElementById('kogoPanel').hidden=true">閉じる</button><p id="kogoResult" role="status">古語を選択してください。</p><div id="kogoTerms"></div><small>枕草子向けの編集語注・試作。未収録語、文脈による異義があります。</small></div>
-<div id="viewer"></div>
+<div id="jpPanel" hidden><strong>国語辞典</strong> <input id="jpWord" placeholder="例：憂鬱" aria-label="日本語の語句"><button onclick="lookupJapanese()">意味検索</button><button onclick="readSelectedJapanese()">🔊 読み上げ</button><button onclick="document.getElementById('jpPanel').hidden=true">閉じる</button><p id="jpResult" role="status">本文をなぞって選択してください。</p><p id="jpLinks"></p><small>日本語版ウィクショナリー（取得できる場合）・外部辞書検索</small></div><div id="viewer"></div>
 </section>
 
 <p id="status" role="status"></p>
@@ -134,7 +134,7 @@ async function loadLibrary() {
  if(/makura/i.test(file.name))cardTo(classic,"枕草子（EPUB）","EPUBで読む",()=>openBook(url,"classic"));
  else if(/nihon.chizu/i.test(file.name))cardTo(geography,"日本地図（EPUB）",file.name+" ｜ ダウンロード",null,url);
  else if(/gift.of.the.magi/i.test(file.name))cardTo(english,"賢者の贈り物 — The Gift of the Magi","英語専用読書モード",()=>openBook(url,"english"));
- else if(/kajii_motojiro_zenshu/i.test(file.name))cardTo(modern,"梶井基次郎全集","日本近代文学｜EPUBで読む",()=>openBook(url,"other"));
+ else if(/kajii_motojiro_zenshu/i.test(file.name))cardTo(modern,"梶井基次郎全集","日本近代文学｜EPUBで読む",()=>openBook(url,"modern"));
  else cardTo(other,name,"EPUBで読む",()=>openBook(url,"other"));
  }
  if(!other.children.length)document.getElementById("other").hidden=true;
@@ -146,7 +146,8 @@ async function openBook(url,genre="other") {
   currentIsClassical = genre==="classic";
   reader.dataset.genre=genre;
   document.getElementById("dictPanel").hidden=true;
-  document.getElementById("readerTitle").textContent=genre==="english"?"英語文学リーダー":genre==="classic"?"古典EPUBリーダー":"電子書籍リーダー";
+  document.getElementById("jpPanel").hidden=true;
+  document.getElementById("readerTitle").textContent=genre==="english"?"英語文学リーダー":genre==="classic"?"古典EPUBリーダー":genre==="modern"?"梶井基次郎全集":"電子書籍リーダー";
   document.getElementById("kogoPanel").hidden=true;
   stopSpeech();
   library.hidden = true;
@@ -266,7 +267,7 @@ function readAloud(mode) {
       const clone = node.cloneNode(true);
       clone.querySelectorAll("script,style,rt,rp,button,nav").forEach(e => e.remove());
       let t = clone.textContent.trim();
-      if (t) parts.push({text:t, lang:doc.documentElement.lang || (/[^\x00-\x7F]/.test(t) ? "ja-JP" : "en-US")});
+      if (t) parts.push({text:t, lang:reader.dataset.genre==="modern"?"ja-JP":doc.documentElement.lang || (/[^\x00-\x7F]/.test(t) ? "ja-JP" : "en-US")});
     }
   }
   if (!parts.length) {
@@ -369,6 +370,7 @@ const kogoInput=document.getElementById("kogoWord");
 kogoInput.addEventListener("keydown",e=>{if(e.key==="Enter")lookupKogo()});
 function handleWordSelection(value){
  const word=value.trim();
+ if(reader.dataset.genre==="modern" && /[ぁ-ゖァ-ヺ一-龯]/.test(word) && word.length<=80){lastJapaneseSelection=word;document.getElementById("jpWord").value=word;lookupJapanese();return;}
  if (reader.dataset.genre==="english" && /^[A-Za-z][A-Za-z'’-]{0,63}$/.test(word)) return handleDictionarySelection(word);
  if(currentIsClassical && /[ぁ-ゖァ-ヺ一-龯]/.test(word) && word.length<=40){
    kogoInput.value=word.replace(/[。、「」]/g,""); lookupKogo();
@@ -387,6 +389,18 @@ function lookupKogo(){
  if(e) r.textContent=e[0]+"｜"+e[1]+"\n"+e[2]+(e[3]?"\n語注："+e[3]:"");
  else {const matches=kogoKeys.filter(k=>word.includes(k)||k.includes(word)).slice(0,5);r.textContent=word?(matches.length?"完全一致なし。候補："+matches.join("、"):"未収録の古語です。"):"古語を入力してください。";}
 }
+let lastJapaneseSelection="", jpRequest=0, jpLast="", jpTime=0;
+function openJpDictionary(){document.getElementById("jpPanel").hidden=false;document.getElementById("jpWord").focus()}
+async function lookupJapanese(){
+ const panel=document.getElementById("jpPanel"),inp=document.getElementById("jpWord"),out=document.getElementById("jpResult"),links=document.getElementById("jpLinks");
+ const w=inp.value.trim().replace(/^[「『（\s]+|[」』）。、\s]+$/g,"");panel.hidden=false;if(!w)return;
+ if(w===jpLast&&Date.now()-jpTime<600)return;jpLast=w;jpTime=Date.now();const req=++jpRequest;links.replaceChildren();
+ for(const [label,url] of [["コトバンク","https://kotobank.jp/search?q="],["Weblio 国語辞典","https://www.weblio.jp/content/"],["ウィクショナリー","https://ja.wiktionary.org/wiki/"]]){const a=document.createElement("a");a.textContent=label+" ↗";a.href=url+encodeURIComponent(w);a.target="_blank";a.rel="noopener noreferrer";links.append(a)}
+ out.textContent="「"+w+"」を検索しています…";
+ try{const url="https://ja.wiktionary.org/w/api.php?action=parse&format=json&prop=text&origin=*&page="+encodeURIComponent(w);const res=await fetch(url);if(!res.ok)throw Error("HTTP");const data=await res.json();const html=data.parse?.text?.["*"];if(!html)throw Error("no entry");const doc=new DOMParser().parseFromString(html,"text/html");const defs=[];let japanese=false;for(const e of doc.querySelectorAll("h2,h3,h4,ol")){if(e.tagName==="H2")japanese=e.textContent.includes("日本語");if(japanese&&e.tagName==="OL"){for(const li of e.children){const c=li.cloneNode(true);c.querySelectorAll("ul,ol,sup,table,.reference").forEach(n=>n.remove());const t=c.textContent.trim();if(t)defs.push(t)}}if(defs.length>=6)break}if(req!==jpRequest)return;out.textContent=defs.length?"「"+w+"」\n"+defs.slice(0,6).map((d,i)=>(i+1)+". "+d).join("\n"):"「"+w+"」の定義を抽出できませんでした。下の国語辞典で検索できます。"}catch(e){if(req===jpRequest)out.textContent="「"+w+"」の辞書本文を取得できませんでした。下の国語辞典リンクで意味を確認できます。"}
+}
+document.getElementById("jpWord").addEventListener("keydown",e=>{if(e.key==="Enter")lookupJapanese()});
+function readSelectedJapanese(){stopSpeech();let t=lastJapaneseSelection||document.getElementById("jpWord").value.trim();if(!t){document.getElementById("speechStatus").textContent="本文を選択してください。";return}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=Number(document.getElementById("speechRate").value);const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;lastUtterance=u;speechSynthesis.speak(u)}
 loadLibrary();
 </script>
 
