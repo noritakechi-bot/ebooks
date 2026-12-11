@@ -82,7 +82,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 @keyframes paperInRight{0%{transform:perspective(2200px) translateX(3%) rotateY(20deg);opacity:.12;filter:brightness(.97)}100%{transform:perspective(2200px) translateX(0) rotateY(0);opacity:1;filter:brightness(1)}}
 @keyframes paperInLeft{0%{transform:perspective(2200px) translateX(-3%) rotateY(-20deg);opacity:.12;filter:brightness(.97)}100%{transform:perspective(2200px) translateX(0) rotateY(0);opacity:1;filter:brightness(1)}}
 .paper-turning{pointer-events:none!important;box-shadow:0 6px 22px #00000012!important;will-change:transform,opacity,filter}
-</style></head>
+</style><style>#pageSurface{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:stretch;max-width:1200px;margin:auto}#pageSurface #viewer{width:100%;min-width:0}#pageSurface .pageEdge{border:0;background:#edf3ef;color:#234139;cursor:pointer;font-size:30px;padding:0;z-index:2;border-radius:8px}#pageSurface .pageEdge:hover{background:#d7e7dc}#pageSurface .pageEdge:disabled{opacity:.5}#pageSurface #viewer{transform-style:flat;backface-visibility:visible}#reader{perspective:none}#pageSurface.paper-glow:after{content:"";position:absolute;inset:0 32px;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent,#ecdfc060,transparent);animation:paperSweep .45s ease-out both}@keyframes paperSweep{from{opacity:1;transform:translateX(-12%)}to{opacity:0;transform:translateX(12%)}}@media(max-width:600px){#pageSurface{grid-template-columns:24px minmax(0,1fr) 24px}}</style></head>
 
 <body>
 
@@ -114,7 +114,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
   <small>辞書データ：<a href="https://github.com/kujirahand/EJDict" target="_blank" rel="noopener">EJDict (CC0)</a></small>
 </div>
 <div id="kogoPanel" hidden><strong>古語辞典</strong> <input id="kogoWord" placeholder="例：をかし" aria-label="古語"/><button onclick="lookupKogo()">検索</button><button onclick="document.getElementById('kogoPanel').hidden=true">閉じる</button><p id="kogoResult" role="status">古語を選択してください。</p><div id="kogoTerms"></div><small>枕草子向けの編集語注・試作。未収録語、文脈による異義があります。</small></div>
-<div id="jpPanel" hidden><strong>国語辞典</strong> <input id="jpWord" placeholder="例：憂鬱" aria-label="日本語の語句"><button onclick="lookupJapanese()">意味検索</button><button onclick="readSelectedJapanese()">🔊 読み上げ</button><button onclick="document.getElementById('jpPanel').hidden=true">閉じる</button><p id="jpResult" role="status">本文をなぞって選択してください。</p><p id="jpLinks"></p><small>日本語版ウィクショナリー（取得できる場合）・外部辞書検索</small></div><div id="studyReader" hidden style="padding:12px;background:#f0f5ef;border:1px solid #b9cbbd"><strong id="studyReaderTitle"></strong><div id="studyReaderItems"></div><button id="studyReaderClose">閉じる</button></div><div id="viewer"></div>
+<div id="jpPanel" hidden><strong>国語辞典</strong> <input id="jpWord" placeholder="例：憂鬱" aria-label="日本語の語句"><button onclick="lookupJapanese()">意味検索</button><button onclick="readSelectedJapanese()">🔊 読み上げ</button><button onclick="document.getElementById('jpPanel').hidden=true">閉じる</button><p id="jpResult" role="status">本文をなぞって選択してください。</p><p id="jpLinks"></p><small>日本語版ウィクショナリー（取得できる場合）・外部辞書検索</small></div><div id="studyReader" hidden style="padding:12px;background:#f0f5ef;border:1px solid #b9cbbd"><strong id="studyReaderTitle"></strong><div id="studyReaderItems"></div><button id="studyReaderClose">閉じる</button></div><div id="pageSurface"><button id="edgeLeft" class="pageEdge" aria-label="左側のページへ">‹</button><div id="viewer"></div><button id="edgeRight" class="pageEdge" aria-label="右側のページへ">›</button></div><p id="pageFeedback" role="status" style="text-align:center"></p>
 </section>
 
 <p id="status" role="status"></p>
@@ -137,12 +137,12 @@ function paperTurn(sheet,side,phase){
 }
 function pageFlipMotion(side,phase){return paperTurn(document.getElementById("viewer"),side,phase)}
 let lastPageLocation=null,turnSerial=0;
-function pageLocation(r){try{const x=r.currentLocation();return x&&typeof x.then!=="function"?x:lastPageLocation}catch{return lastPageLocation}}
+function pageLocation(r){return lastPageLocation}
 function waitPage(p,ms=3500){return new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error("ページの応答がありません")),ms);Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)})})}
 async function turnPage(side){
  if(!rendition||!book||turningPage)return;
  const r=rendition,b=book,serial=++turnSerial,next=pageRTL?side==="left":side==="right";
- turningPage=true;const left=document.getElementById("pageLeft"),right=document.getElementById("pageRight");left.disabled=right.disabled=true;
+ document.getElementById("pageFeedback").textContent="ページ移動中…";turningPage=true;const left=document.getElementById("pageLeft"),right=document.getElementById("pageRight");left.disabled=right.disabled=true;
  let motion=null;try{
  const before=pageLocation(r),start=before?.start||{},end=before?.end||{};
  let section;try{section=b.spine.get(start.href??start.index??0)}catch{}
@@ -157,9 +157,9 @@ async function turnPage(side){
  else if(failed)throw Error("ページ移動に応答がありません");
  else if(unchanged&&!adjacent){status.textContent=next?"最後のページです。":"最初のページです。";return}
  }
- if(r===rendition&&serial===turnSerial){status.textContent="";try{motion=pageFlipMotion(side,"in");if(motion)await motion.finished}catch(e){console.warn("Page animation",e)}}
- }catch(e){status.textContent="ページ移動に失敗しました："+e.message}
- finally{try{motion?.cancel()}catch{}turningPage=false;left.disabled=right.disabled=false}
+ if(r===rendition&&serial===turnSerial){status.textContent="";try{const surface=document.getElementById("pageSurface");if(document.getElementById("paperAnimation")?.checked){surface.classList.remove("paper-glow");void surface.offsetWidth;surface.classList.add("paper-glow");setTimeout(()=>surface.classList.remove("paper-glow"),500)}}catch(e){console.warn("Page animation",e)}}
+ }catch(e){status.textContent="ページ移動に失敗しました："+e.message;document.getElementById("pageFeedback").textContent=status.textContent}
+ finally{try{motion?.cancel()}catch{}turningPage=false;left.disabled=right.disabled=false;if(document.getElementById("pageFeedback").textContent==="ページ移動中…")document.getElementById("pageFeedback").textContent=status.textContent||"ページ移動完了"}
 }
 function setPageDirection(rtl){pageRTL=rtl;document.getElementById("pageLeft").textContent=rtl?"◀ 次へ":"◀ 前へ";document.getElementById("pageRight").textContent=rtl?"前へ ▶":"次へ ▶";}
 let speechGeneration = 0;
@@ -247,7 +247,7 @@ function installPageGestures(doc){
  else if(document.getElementById("edgeTap")?.checked&&elapsed<250&&Math.abs(dx)<10&&Math.abs(dy)<10){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;if(t.clientX<w*.12)side="left";else if(t.clientX>w*.88)side="right"}
  if(side){if(e.cancelable)e.preventDefault();ignoreClickUntil=Date.now()+500;turnPage(side)}
  },{passive:false,capture:true});
- doc.addEventListener("click",e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+ doc.addEventListener("click",e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();return}if(document.getElementById("edgeTap")?.checked&&!interactive(e)&&!selected()){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;const side=e.clientX<w*.10?"left":e.clientX>w*.90?"right":null;if(side){e.preventDefault();e.stopImmediatePropagation();turnPage(side)}}},true);
 }
 
 async function openBook(url,genre="other") {
@@ -257,6 +257,7 @@ async function openBook(url,genre="other") {
   reader.dataset.genre=genre;
   document.getElementById("dictPanel").hidden=true;
   document.getElementById("jpPanel").hidden=true;
+  document.getElementById("pageFeedback").textContent="左右の矢印・画面端クリック・スワイプでページ送りします（改訂版35）";
   document.getElementById("readerTitle").textContent=genre==="english"?"英語文学リーダー":genre==="classic"?"古典EPUBリーダー":genre==="modern"?"梶井基次郎全集":"電子書籍リーダー";
   document.getElementById("kogoPanel").hidden=true;
   stopSpeech();
@@ -532,6 +533,8 @@ async function lookupJapanese(){
 document.getElementById("jpWord").addEventListener("keydown",e=>{if(e.key==="Enter")lookupJapanese()});
 function readSelectedJapanese(){stopSpeech();let t=lastJapaneseSelection||document.getElementById("jpWord").value.trim();if(!t){document.getElementById("speechStatus").textContent="本文を選択してください。";return}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=Number(document.getElementById("speechRate").value);const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ja"));if(v)u.voice=v;lastUtterance=u;speechSynthesis.speak(u)}
 document.getElementById("pageLeft").addEventListener("click",()=>turnPage("left"));
+document.getElementById("edgeLeft").addEventListener("click",()=>turnPage("left"));
+document.getElementById("edgeRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("pageRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("kajiiStart")?.addEventListener("click",()=>rendition?.display("w424.xhtml"));
 loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic");else if(new URLSearchParams(location.search).get("reader")==="statistics")openBook("./Japan_Long_Term_Statistics.epub","other")});
