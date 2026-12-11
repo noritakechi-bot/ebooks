@@ -61,7 +61,7 @@ button, select {
 #status {
   text-align: center;
 }
-#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}</style>
+#dictPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #afc1b6;background:#fff;border-radius:8px}#dictPanel[hidden]{display:none}#dictResult{white-space:pre-wrap;line-height:1.5}#dictWord{padding:10px;max-width:60%}#dictPanel a{color:#234139}#kogoPanel{max-width:850px;margin:8px auto;padding:12px;border:1px solid #c0aa7a;background:#fffaf0;border-radius:8px}#kogoPanel[hidden]{display:none}#kogoWord{padding:10px;max-width:60%}#kogoResult{white-space:pre-wrap;line-height:1.6}#library{display:block;max-width:1450px;margin:auto}.genre{margin:0 0 26px;padding:18px;background:#fff;border-radius:12px;border:1px solid #ddd}.genre h2{margin:0;color:#234139}.genre p{color:#59645d;margin:6px 0 14px}.genre-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.book{display:flex;flex-direction:column;gap:8px;text-align:left;color:#234139;text-decoration:none;font:inherit}.book span{font-size:.85em;color:#64716a}#reader:not([data-genre="classic"]) [data-genre="classic"],#reader:not([data-genre="english"]) [data-genre="english"]{display:none}#reader[data-genre="english"] #viewer{max-width:1000px}#reader[data-genre="english"] #toolbar{background:#e5eef5}</style>
 </head>
 
 <body>
@@ -73,7 +73,7 @@ button, select {
 
 <section id="library"></section>
 
-<section id="reader" hidden>
+<section id="reader" hidden><h2 id="readerTitle" style="text-align:center"></h2>
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button>
   <button onclick="rendition.prev()">◀ 前へ</button>
@@ -81,13 +81,13 @@ button, select {
   <button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
-  <button onclick="readAloud('original')">🔊 原文朗読</button>
-  <button onclick="readAloud('translation')">🔊 現代語訳朗読</button>
+  <button data-genre="classic" onclick="readAloud('original')">🔊 原文朗読</button>
+  <button data-genre="classic" onclick="readAloud('translation')">🔊 現代語訳朗読</button>
   <button onclick="readAloud('all')">🔊 本文朗読</button>
   <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
   <button onclick="stopSpeech()">■ 停止</button>
-  <button onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
-  <button onclick="openKogo()">古語辞典</button>
+  <button data-genre="english" onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
+  <button data-genre="classic" onclick="openKogo()">古語辞典</button>
   <span id="speechStatus" role="status" aria-live="polite"></span>
 </div>
 <div id="dictPanel" hidden>
@@ -113,64 +113,38 @@ const library = document.getElementById("library");
 const reader = document.getElementById("reader");
 const status = document.getElementById("status");
 
+function genreSection(id,title,desc){const section=document.createElement("section");section.className="genre";section.id=id;const h=document.createElement("h2");h.textContent=title;const p=document.createElement("p");p.textContent=desc;const cards=document.createElement("div");cards.className="genre-cards";section.append(h,p,cards);library.append(section);return cards}
+function cardTo(parent,title,detail,action,href){const el=document.createElement(href?"a":"button");el.className="book";if(href)el.href=href;else el.onclick=action;const h=document.createElement("strong");h.textContent=title;const p=document.createElement("span");p.textContent=detail;el.append(h,p);parent.append(el)}
 async function loadLibrary() {
-  status.textContent = "書籍一覧を読み込み中…";
-  const htmlCard = document.createElement("a");
-  htmlCard.className = "book"; htmlCard.href = "./makura.html"; htmlCard.style.cssText = "color:#234139;text-decoration:none;text-align:center"; htmlCard.textContent = "📖 枕草子 — HTML版（写本対照・古語辞典）"; library.appendChild(htmlCard);
-  const mapCard = document.createElement("a"); mapCard.className="book"; mapCard.href="./nihon-chizu.html"; mapCard.style.cssText="color:#234139;text-decoration:none;text-align:center"; mapCard.textContent="🗾 日本地図 47都道府県 学習版（HTML）"; library.appendChild(mapCard);
-
-  try {
-    const response = await fetch(
-      "https://api.github.com/repos/noritakechi-bot/ebooks/contents/"
-    );
-
-    if (!response.ok) {
-      throw new Error("API error");
-    }
-
-    const files = await response.json();
-
-    files.filter(file =>
-      file.type === "file" &&
-      file.name.toLowerCase().endsWith(".epub")
-    ).forEach(file => {
-
-      const card = document.createElement("button");
-      card.className = "book";
-
-      let title = file.name
-        .replace(/\.epub$/i, "")
-        .replace(/_/g, " ");
-
-      if (file.name.includes("Makura")) {
-        title = "枕草子 — The Pillow Book";
-      }
-
-      if (file.name.includes("Gift_of_the_Magi")) {
-        title = "賢者の贈り物 — The Gift of the Magi";
-      }
-
-      if (file.name.startsWith("nihon-chizu")) title = "日本地図 47都道府県 学習版（EPUB）";
-      card.textContent = "📖 " + title;
-
-      card.onclick = () =>
-        openBook("./" + encodeURIComponent(file.name));
-
-      library.appendChild(card);
-    });
-
-    status.textContent = library.children.length
-      ? ""
-      : "EPUBファイルが見つかりません。";
-
-  } catch (error) {
-    status.textContent =
-      "書籍一覧を取得できませんでした。";
-  }
+ library.replaceChildren();
+ const classic=genreSection("classic","古典文学","写本・原文・現代語訳を対照して読む");
+ const english=genreSection("english","英語文学","英和辞書・発音・朗読で学ぶ");
+ const geography=genreSection("geography","地図・地理","地図拡大・移動・クイズ");
+ const other=genreSection("other","その他の書籍","汎用EPUBリーダー");
+ cardTo(classic,"枕草子","専用HTMLビューア｜写本拡大・古語辞典",null,"./makura.html");
+ cardTo(geography,"日本地図 47都道府県 学習版","専用HTMLビューア｜拡大・全画面・クイズ",null,"./nihon-chizu.html");
+ status.textContent="書籍一覧を読み込み中…";
+ try{
+ const response=await fetch("https://api.github.com/repos/noritakechi-bot/ebooks/contents/",{cache:"no-cache"});
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const files=await response.json();
+ for(const file of files.filter(f=>f.type==="file"&&/\.epub$/i.test(f.name))){
+ const url="./"+encodeURIComponent(file.name), name=file.name.replace(/\.epub$/i,"").replace(/_/g," ");
+ if(/makura/i.test(file.name))cardTo(classic,"枕草子（EPUB）","EPUBで読む",()=>openBook(url,"classic"));
+ else if(/nihon.chizu/i.test(file.name))cardTo(geography,"日本地図（EPUB）",file.name+" ｜ ダウンロード",null,url);
+ else if(/gift.of.the.magi/i.test(file.name))cardTo(english,"賢者の贈り物 — The Gift of the Magi","英語専用読書モード",()=>openBook(url,"english"));
+ else cardTo(other,name,"EPUBで読む",()=>openBook(url,"other"));
+ }
+ if(!other.children.length)document.getElementById("other").hidden=true;
+ status.textContent="";
+ }catch(e){status.textContent="EPUB一覧を取得できませんでした。専用HTML版は利用できます。"}
 }
 
-async function openBook(url) {
-  currentIsClassical = /makura/i.test(url);
+async function openBook(url,genre="other") {
+  currentIsClassical = genre==="classic";
+  reader.dataset.genre=genre;
+  document.getElementById("dictPanel").hidden=true;
+  document.getElementById("readerTitle").textContent=genre==="english"?"英語文学リーダー":genre==="classic"?"古典EPUBリーダー":"電子書籍リーダー";
   document.getElementById("kogoPanel").hidden=true;
   stopSpeech();
   library.hidden = true;
@@ -260,7 +234,7 @@ function goHome() {
   rendition = null;
   reader.hidden = true;
   library.hidden = false;
-  library.style.display = "grid";
+  library.style.display = "block";
   status.textContent = "";
 }
 
@@ -393,7 +367,7 @@ const kogoInput=document.getElementById("kogoWord");
 kogoInput.addEventListener("keydown",e=>{if(e.key==="Enter")lookupKogo()});
 function handleWordSelection(value){
  const word=value.trim();
- if (/^[A-Za-z][A-Za-z'’-]{0,63}$/.test(word)) return handleDictionarySelection(word);
+ if (reader.dataset.genre==="english" && /^[A-Za-z][A-Za-z'’-]{0,63}$/.test(word)) return handleDictionarySelection(word);
  if(currentIsClassical && /[ぁ-ゖァ-ヺ一-龯]/.test(word) && word.length<=40){
    kogoInput.value=word.replace(/[。、「」]/g,""); lookupKogo();
  }
