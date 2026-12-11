@@ -76,7 +76,13 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 /* One-column shelf layout at every viewport size */
 #library .shelf-grid,#library .genre-cards,#library .genre#other .genre-cards{grid-template-columns:minmax(0,1fr)!important}
 #library .shelf-finder{background:white;border:1px solid #d7e3de;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}#library .shelf-finder input{flex:1;min-width:160px;padding:11px;border:1px solid #a6bdb2;border-radius:8px;font:inherit}#library .shelf-finder button{border:1px solid #c3d4cc;border-radius:7px;background:#f3f7f5;font:inherit;color:#234139}#library #shelfRecent{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#library #shelfRecent:empty{display:none}#library #shelfRecent button{font-size:.84rem;padding:6px 10px}#library .genre[hidden],#library .book[hidden]{display:none!important}#library .shelf-grid{grid-template-columns:1fr!important;gap:12px}#library .genre{margin:0;padding:14px 18px}#library .genre-cards .book{display:grid;grid-template-columns:minmax(100px,180px) minmax(0,1fr);gap:0;align-items:center;overflow:hidden;text-align:left}#library .genre-cards .book .book-art{aspect-ratio:16/10;display:block;min-height:0;height:100%;max-height:120px}#library .genre-cards .book .book-info{min-height:0;padding:12px 16px}#library .genre-cards .book .book-open{font-weight:700;text-decoration:none;color:#234139}#library .book:focus-visible,#library button:focus-visible,#library a:focus-visible{outline:3px solid #42866b;outline-offset:2px}#reader #toolbar{position:sticky;top:0;z-index:10;background:#f6faf8;border-bottom:1px solid #cbded3}#reader button,#reader select{border:1px solid #aebfb6;border-radius:6px;background:white;color:#234139}#reader #viewer{border:1px solid #dbe5df;border-radius:8px} @media(max-width:600px){#library .genre{padding:10px}#library .genre-cards .book{grid-template-columns:100px minmax(0,1fr)}#library .genre-cards .book .book-info{padding:10px}#library .genre-cards .book .book-art{max-height:110px}}</style>
-<style>#library .shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px}#library .genre-cards,#library .genre#other .genre-cards{grid-template-columns:1fr!important}#library .genre-cards .book{display:block}#library .genre-cards .book .book-art{height:auto;max-height:none;aspect-ratio:16/9}#library .genre-cards .book .book-info{padding:12px 14px}@media(max-width:950px){#library .shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){#library .shelf-grid{grid-template-columns:1fr!important}}</style><style>#viewer{backface-visibility:hidden;transform-style:preserve-3d}#reader{perspective:1800px}</style></head>
+<style>#library .shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px}#library .genre-cards,#library .genre#other .genre-cards{grid-template-columns:1fr!important}#library .genre-cards .book{display:block}#library .genre-cards .book .book-art{height:auto;max-height:none;aspect-ratio:16/9}#library .genre-cards .book .book-info{padding:12px 14px}@media(max-width:950px){#library .shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){#library .shelf-grid{grid-template-columns:1fr!important}}</style><style>#viewer{backface-visibility:hidden;transform-style:preserve-3d}#reader{perspective:1800px}</style><style>
+@keyframes paperOutRight{0%{transform:perspective(1400px) rotateY(0);filter:brightness(1)}100%{transform:perspective(1400px) rotateY(-80deg);filter:brightness(.65);opacity:.5}}
+@keyframes paperOutLeft{0%{transform:perspective(1400px) rotateY(0);filter:brightness(1)}100%{transform:perspective(1400px) rotateY(80deg);filter:brightness(.65);opacity:.5}}
+@keyframes paperInRight{0%{transform:perspective(1400px) rotateY(70deg);filter:brightness(.72);opacity:.6}100%{transform:perspective(1400px) rotateY(0);filter:brightness(1);opacity:1}}
+@keyframes paperInLeft{0%{transform:perspective(1400px) rotateY(-70deg);filter:brightness(.72);opacity:.6}100%{transform:perspective(1400px) rotateY(0);filter:brightness(1);opacity:1}}
+.paper-turning{pointer-events:none!important;box-shadow:0 12px 35px #0004!important;will-change:transform,opacity,filter}
+</style></head>
 
 <body>
 
@@ -88,7 +94,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button>
   <button id="pageLeft" >◀ 前へ</button>
-  <button id="pageRight" >次へ ▶</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap"> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span>
+  <button id="pageRight" >次へ ▶</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap"> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span><label style="font-size:.85rem"><input type="checkbox" id="paperAnimation" checked> 紙のページめくり</label>
   <button onclick="saveReaderMark()">☆ しおり</button><button onclick="showReaderStudy('marks')">しおり・履歴</button><button data-genre="english" onclick="showReaderStudy('words')">単語帳</button><button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
@@ -119,17 +125,17 @@ let rendition;
 let fontSize = 100;
 let pageRTL=false;
 let turningPage=false;
-function pageFlipMotion(side,phase){
- const sheet=document.getElementById("viewer");
- if(!sheet||!sheet.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return null;
- const sign=side==="right"?-1:1;
- const old=phase==="out";
- const edge=old?(side==="right"?"left center":"right center"):(side==="right"?"right center":"left center");
- const flat={transform:"perspective(1800px) rotateY(0deg)",opacity:1,filter:"brightness(1)",boxShadow:"0 2px 8px #0001"};
- const tilted={transform:"perspective(1800px) rotateY("+((old?sign:-sign)*78)+"deg)",opacity:.35,filter:"brightness(.77)",boxShadow:side==="right"?"18px 4px 25px #0004":"-18px 4px 25px #0004"};
- const mid={transform:"perspective(1800px) rotateY("+((old?sign:-sign)*35)+"deg)",opacity:.92,filter:"brightness(.94)",boxShadow:"0 8px 24px #0003"};
- return sheet.animate((old?[flat,mid,tilted]:[tilted,mid,flat]).map(f=>({...f,transformOrigin:edge})),{duration:old?230:300,easing:old?"cubic-bezier(.45,0,.7,1)":"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+function paperTurn(sheet,side,phase){
+ if(!sheet||!document.getElementById("paperAnimation")?.checked)return null;
+ const old=phase==="out",right=side==="right",name="paper"+(old?"Out":"In")+(right?"Right":"Left"),ms=old?380:460;
+ sheet.classList.add("paper-turning");
+ sheet.style.animation="none";void sheet.offsetWidth;
+ sheet.style.transformOrigin=(old?right:!right)?"left center":"right center";
+ sheet.style.animation=name+" "+ms+"ms ease-in-out both";
+ let timer,done;const finished=new Promise(resolve=>{done=resolve;timer=setTimeout(resolve,ms+35)});
+ return {finished,cancel(){clearTimeout(timer);done();if(sheet.style.animation.startsWith(name)){sheet.style.animation="";sheet.style.transformOrigin="";sheet.classList.remove("paper-turning")}}};
 }
+function pageFlipMotion(side,phase){return paperTurn(document.getElementById("viewer"),side,phase)}
 async function turnPage(side){
  if(!rendition||!book||turningPage)return;
  const next=pageRTL?side==="left":side==="right";turningPage=true;
@@ -152,7 +158,7 @@ async function turnPage(side){
     else status.textContent=next?"最後のページです。":"最初のページです。";
   }
  }catch(e){status.textContent="ページ移動に失敗しました："+e.message}
- finally{try{flipIn=pageFlipMotion(side,"in");flipOut?.cancel();if(flipIn)await flipIn.finished.catch(()=>{});}finally{flipIn?.cancel();flipOut?.cancel();turningPage=false;left.disabled=right.disabled=false}}
+ finally{try{flipOut?.cancel();flipIn=pageFlipMotion(side,"in");if(flipIn)await flipIn.finished.catch(()=>{});}finally{flipIn?.cancel();flipOut?.cancel();turningPage=false;left.disabled=right.disabled=false}}
 }
 function setPageDirection(rtl){pageRTL=rtl;document.getElementById("pageLeft").textContent=rtl?"◀ 次へ":"◀ 前へ";document.getElementById("pageRight").textContent=rtl?"前へ ▶":"次へ ▶";}
 let speechGeneration = 0;
