@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Library</title>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f5f0;
+}
+header {
+  background: #234139;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+h1 { margin: 0; }
+#library {
+  padding: 20px;
+  display: grid;
+  gap: 15px;
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+}
+.book {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.book:hover {
+  background: #e3eee7;
+}
+#toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px;
+}
+button, select {
+  padding: 10px;
+  cursor: pointer;
+  max-width: 95%;
+}
+#viewer {
+  width: 98%;
+  height: 75vh;
+  margin: auto;
+  background: white;
+}
+#status {
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Digital Library</h1>
+<p>電子書籍ライブラリー</p>
+</header>
+
+<section id="library"></section>
+
+<section id="reader" hidden>
+<div id="toolbar">
+  <button onclick="goHome()">書籍一覧</button>
+  <button onclick="rendition.prev()">◀ 前へ</button>
+  <button onclick="rendition.next()">次へ ▶</button>
+  <button onclick="resizeFont(-10)">A−</button>
+  <button onclick="resizeFont(10)">A＋</button>
+  <select id="toc" aria-label="目次"></select>
+  <button onclick="readAloud('original')">🔊 原文朗読</button>
+  <button onclick="readAloud('translation')">🔊 現代語訳朗読</button>
+  <button onclick="readAloud('all')">🔊 本文朗読</button>
+  <label>速度 <select id="speechRate"><option value="0.75">ゆっくり</option><option value="1" selected>標準</option><option value="1.25">速め</option></select></label>
+  <button onclick="stopSpeech()">■ 停止</button>
+  <span id="speechStatus" role="status" aria-live="polite"></span>
+</div>
+<div id="viewer"></div>
+</section>
+
+<p id="status" role="status"></p>
+
+<script>
+let book;
+let rendition;
+let fontSize = 100;
+let speechGeneration = 0;
+let lastUtterance;
+
+const library = document.getElementById("library");
+const reader = document.getElementById("reader");
+const status = document.getElementById("status");
+
+async function loadLibrary() {
+  status.textContent = "書籍一覧を読み込み中…";
+
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/noritakechi-bot/ebooks/contents/"
+    );
+
+    if (!response.ok) {
+      throw new Error("API error");
+    }
+
+    const files = await response.json();
+
+    files.filter(file =>
+      file.type === "file" &&
+      file.name.toLowerCase().endsWith(".epub")
+    ).forEach(file => {
+
+      const card = document.createElement("button");
+      card.className = "book";
+
+      let title = file.name
+        .replace(/\.epub$/i, "")
+        .replace(/_/g, " ");
+
+      if (file.name.includes("Makura")) {
+        title = "枕草子 — The Pillow Book";
+      }
+
+      if (file.name.includes("Gift_of_the_Magi")) {
+        title = "賢者の贈り物 — The Gift of the Magi";
+      }
+
+      card.textContent = "📖 " + title;
+
+      card.onclick = () =>
+        openBook("./" + encodeURIComponent(file.name));
+
+      library.appendChild(card);
+    });
+
+    status.textContent = library.children.length
+      ? ""
+      : "EPUBファイルが見つかりません。";
+
+  } catch (error) {
+    status.textContent =
+      "書籍一覧を取得できませんでした。";
+  }
+}
+
+async function openBook(url) {
+  stopSpeech();
+  library.hidden = true;
+  reader.hidden = false;
+  library.style.display = "none";
+
+  status.textContent = "書籍を読み込み中…";
+
+  if (book) book.destroy();
+
+  document.getElementById("viewer").innerHTML = "";
+  fontSize = 100;
+
+  try {
+    book = ePub(url, { openAs: "epub" });
+
+    rendition = book.renderTo("viewer", {
+      width: "100%",
+      height: "100%",
+      spread: "none",
+      allowScriptedContent: false
+    });
+
+    rendition.on("relocated", stopSpeech);
+    await rendition.display();
+
+    const navigation = await book.loaded.navigation;
+    const toc = document.getElementById("toc");
+
+    toc.innerHTML = '<option value="">目次</option>';
+
+    navigation.toc.forEach(chapter => {
+      const option = document.createElement("option");
+      option.textContent = chapter.label.trim();
+      option.value = chapter.href;
+      toc.appendChild(option);
+    });
+
+    toc.onchange = function() {
+      if (this.value) rendition.display(this.value);
+    };
+
+    status.textContent = "";
+
+  } catch (error) {
+    status.textContent =
+      "書籍の読み込みに失敗しました。";
+  }
+}
+
+function resizeFont(amount) {
+  if (!rendition) return;
+  fontSize = Math.max(70,
+    Math.min(200, fontSize + amount));
+  rendition.themes.fontSize(fontSize + "%");
+}
+
+function goHome() {
+  stopSpeech();
+  if (book) book.destroy();
+  book = null;
+  rendition = null;
+  reader.hidden = true;
+  library.hidden = false;
+  library.style.display = "grid";
+  status.textContent = "";
+}
+
+function stopSpeech() {
+  speechGeneration++;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  lastUtterance = null;
+  document.getElementById("speechStatus").textContent = "";
+}
+function readAloud(mode) {
+  stopSpeech();
+  const notice = document.getElementById("speechStatus");
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    notice.textContent = "このブラウザは読み上げに対応していません。";
+    return;
+  }
+  if (!rendition) return;
+  const contents = rendition.getContents();
+  const parts = [];
+  for (const content of contents) {
+    const doc = content.document;
+    if (!doc || !doc.body) continue;
+    const original = doc.querySelector("#original, .original");
+    const translation = doc.querySelector("#translation, .translation");
+    let nodes = mode === "original" ? [original] : mode === "translation" ? [translation] : (original || translation) ? [original, translation] : [doc.body];
+    for (const node of nodes.filter(Boolean)) {
+      const clone = node.cloneNode(true);
+      clone.querySelectorAll("script,style,rt,rp,button,nav").forEach(e => e.remove());
+      let t = clone.textContent.trim();
+      if (t) parts.push({text:t, lang:doc.documentElement.lang || (/[^\x00-\x7F]/.test(t) ? "ja-JP" : "en-US")});
+    }
+  }
+  if (!parts.length) {
+    notice.textContent = "対応する本文がありません。画像のみのページは朗読できません。";
+    return;
+  }
+  const generation = speechGeneration;
+  const queue = parts.flatMap(p => (p.text.match(/[^。！？.!?]+[。！？.!?]*/g) || [p.text]).map(text => ({text, lang:p.lang})));
+  function next() {
+    if (generation !== speechGeneration) return;
+    if (!queue.length) { notice.textContent = "朗読終了"; return; }
+    const p = queue.shift();
+    const u = new SpeechSynthesisUtterance(p.text);
+    u.lang = p.lang === "ja" ? "ja-JP" : p.lang === "en" ? "en-US" : p.lang;
+    u.rate = Number(document.getElementById("speechRate").value);
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));
+    if (voice) u.voice = voice;
+    u.onend = next;
+    u.onerror = event => { if (generation === speechGeneration) notice.textContent = "朗読エラー: " + event.error; };
+    lastUtterance = u;
+    notice.textContent = "朗読中…";
+    speechSynthesis.speak(u);
+  }
+  next();
+}
+loadLibrary();
+</script>
+
+</body>
+</html>
