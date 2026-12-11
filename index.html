@@ -88,11 +88,11 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 
 <header><div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M3 5Q9 3 14 8Q19 3 25 5V23Q19 21 14 25Q9 21 3 23Z" stroke="#e7c98e" stroke-width="1.7"/><path d="M14 8v17" stroke="#e7c98e" stroke-width="1.7"/></svg></div><div class="brand-copy"><h1>Digital Library</h1><p>電子図書館 · 学びの本棚</p></div><img class="banner-image" src="./assets/library-header.webp" alt="Digital Library 電子図書館・学びの本棚"></div></header>
 
-<section id="library"></section>
+<section id="englishLanding" hidden style="max-width:850px;margin:35px auto;padding:28px;background:white;border:1px solid #cdded6;border-radius:14px"><p><a href="./">← 電子書籍ライブラリー</a></p><h1>English EPUB Reader</h1><p>英語を読みながら、意味を調べ、発音を聴き、単語帳に保存できます。</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:22px 0"><button id="englishOpenFile">＋ EPUBファイルを開く</button><button id="englishSample">賢者の贈り物を読む</button><button id="englishVocabulary">単語帳を見る</button></div><p>EPUBは端末内で読み込みます。サーバーへのファイル送信は行いません。DRM付き書籍には対応しません。</p><div id="englishLandingWords" hidden></div></section><input type="file" id="englishLocalFile" accept=".epub,application/epub+zip" hidden><section id="library"></section>
 
 <section id="reader" hidden><h2 id="readerTitle" style="text-align:center"></h2>
 <div id="toolbar">
-  <button onclick="goHome()">書籍一覧</button>
+  <button onclick="goHome()">書籍一覧</button><button data-genre="english" id="englishAnother">別のEPUBを開く</button>
   <button id="pageLeft" >◀ 前へ</button>
   <button id="pageRight" >次へ ▶</button><button id="sectionPrev">前の区画</button><button id="sectionNext">次の区画</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap" checked> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span><label style="font-size:.85rem"><input type="checkbox" id="paperAnimation" checked> 紙のページめくり</label>
   <button onclick="saveReaderMark()">☆ しおり</button><button onclick="showReaderStudy('marks')">しおり・履歴</button><button data-genre="english" onclick="showReaderStudy('words')">単語帳</button><button onclick="resizeFont(-10)">A−</button>
@@ -215,6 +215,7 @@ async function loadLibrary() {
  cardTo(classic,"枕草子","専用HTMLビューア｜写本拡大・古語辞典",null,"./makura.html");
  cardTo(geography,"日本地図 47都道府県 学習版","専用HTMLビューア｜拡大・全画面・クイズ",null,"./nihon-chizu.html");
  cardTo(modern,"梶井基次郎全集","国語辞典・日本語朗読｜EPUBで読む",()=>openBook("./Kajii_Motojiro_Zenshu.epub","modern"));
+ cardTo(english,"English EPUB Reader","手持ちのEPUB・英和辞典・単語帳・読み上げ",null,"./?reader=english");
  cardTo(english,"賢者の贈り物 — The Gift of the Magi","英和辞典・発音・朗読｜英語専用読書モード",()=>openBook("./"+encodeURIComponent("The_Gift_of_the_Magi_LibriVox_v3_Japanese (1).epub"),"english"));
  refreshShelves();
  status.textContent="追加教材を確認中…";
@@ -256,8 +257,9 @@ function installPageGestures(doc){
  doc.addEventListener("click",e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();return}if(document.getElementById("edgeTap")?.checked&&!interactive(e)&&!selected()){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;const side=e.clientX<w*.10?"left":e.clientX>w*.90?"right":null;if(side){e.preventDefault();e.stopImmediatePropagation();turnPage(side)}}},true);
 }
 
-async function openBook(url,genre="other") {
- studyBookURL=url;previousStudyLocation=studyRead("readingHistory")[url];document.getElementById("studyReader").hidden=true;
+async function openBook(url,genre="other",localFile=null) {
+ document.getElementById("englishLanding").hidden=true;
+ studyBookURL=localFile?"local:"+localFile.name+":"+localFile.size+":"+localFile.lastModified:url;previousStudyLocation=studyRead("readingHistory")[studyBookURL];document.getElementById("studyReader").hidden=true;
   setPageDirection(genre==="modern");
   currentIsClassical = genre==="classic";
   reader.dataset.genre=genre;
@@ -279,11 +281,10 @@ async function openBook(url,genre="other") {
   fontSize = 100;
 
   try {
-    const response = await fetch(url, {cache:"no-cache"});
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const bytes = await response.arrayBuffer();
+    let bytes;if(localFile){bytes=await localFile.arrayBuffer()}else{const response=await fetch(url,{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);bytes=await response.arrayBuffer()}
     book = ePub(bytes, { openAs: "binary" });
     await book.opened;
+    if(genre==="english"){const title=book.package?.metadata?.title||book.packaging?.metadata?.title||localFile?.name;if(title)document.getElementById("readerTitle").textContent=title+"｜English EPUB Reader"}
     setPageDirection(genre==="modern" || book.package?.metadata?.direction==="rtl" || book.packaging?.metadata?.direction==="rtl");
 
     rendition = book.renderTo("viewer", {
@@ -327,7 +328,7 @@ async function openBook(url,genre="other") {
       if (selection) handleWordSelection(selection.toString());
     });
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    if(genre==="english"){
+    if(genre==="english"&&!localFile){
       const nav=await book.loaded.navigation;
       const flatten=items=>items.flatMap(i=>[i,...flatten(i.subitems||[])]);
       const guide=flatten(nav?.toc||[]).find(i=>/学習ガイド|学習の手引き|learning[ _-]*guide|study[ _-]*guide/i.test(i.label||""));
@@ -373,6 +374,7 @@ function goHome() {
   book = null;
   rendition = null;
   reader.hidden = true;
+  if(new URLSearchParams(location.search).get("reader")==="english"){showEnglishLanding();return}
   library.hidden = false;
   library.style.display = "block";
   refreshShelves();
@@ -545,7 +547,7 @@ document.getElementById("edgeLeft").addEventListener("click",()=>turnPage("left"
 document.getElementById("edgeRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("pageRight").addEventListener("click",()=>turnPage("right"));
 document.getElementById("kajiiStart")?.addEventListener("click",()=>rendition?.display("w424.xhtml"));
-loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic");else if(new URLSearchParams(location.search).get("reader")==="statistics")openBook("./Japan_Long_Term_Statistics.epub","other")});
+loadLibrary().then(()=>{if(new URLSearchParams(location.search).get("reader")==="english")showEnglishLanding();else if(new URLSearchParams(location.search).get("reader")==="makura")openBook("./Makura_no_Soshi_Large_Image.epub","classic");else if(new URLSearchParams(location.search).get("reader")==="statistics")openBook("./Japan_Long_Term_Statistics.epub","other")});
 </script>
 
 <script>
@@ -557,5 +559,11 @@ function saveReaderMark(){const loc=rendition?.currentLocation();Promise.resolve
 function saveStudyWord(){const w=dictInput.value.trim().toLowerCase(),meaning=document.getElementById("dictResult").textContent;if(!w||!meaning.includes("\n")||/検索中|見つかりません|失敗/.test(meaning)){studyNotice("辞書の検索結果を確認してください");return}const a=studyRead("words");a[w]=meaning;studyNotice(studyWrite("words",a)?"単語帳に登録しました":"保存できませんでした")}
 function showReaderStudy(mode){const p=document.getElementById("studyReader"),list=document.getElementById("studyReaderItems");p.hidden=false;list.replaceChildren();document.getElementById("studyReaderTitle").textContent=mode==="words"?"英単語帳":"しおり・最終閲覧位置";const button=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;return b};const row=(label,...bs)=>{const e=document.createElement("p");e.append(document.createTextNode(label+"　"),...bs);list.append(e)};if(mode==="words"){const a=studyRead("words");for(const [w,m] of Object.entries(a)){const detail=document.createElement("span");detail.hidden=true;detail.textContent=m;row(w,button("意味を見る",()=>detail.hidden=!detail.hidden),button("発音",()=>{dictInput.value=w;pronounceDictionary()}),button("削除",()=>{delete a[w];studyWrite("words",a);showReaderStudy(mode)}),detail)}}else{const h=previousStudyLocation;if(h)row("前回の閲覧："+h.href,button("移動",()=>rendition?.display(h.cfi)));const a=studyRead("marks"),marks=a[studyBookURL]||[];marks.forEach((m,i)=>row("しおり "+(i+1)+"："+m.href,button("移動",()=>rendition?.display(m.cfi)),button("削除",()=>{marks.splice(i,1);studyWrite("marks",a);showReaderStudy(mode)})))}if(!list.children.length)list.textContent="登録はまだありません。"}
 document.getElementById("studyReaderClose").onclick=()=>document.getElementById("studyReader").hidden=true;
-</script></body>
+</script><script>function showEnglishLanding(){library.hidden=true;library.style.display="none";reader.hidden=true;document.getElementById("englishLanding").hidden=false;status.textContent="";document.title="English EPUB Reader | Digital Library"}
+function chooseEnglishFile(){document.getElementById("englishLocalFile").click()}
+document.getElementById("englishOpenFile").onclick=chooseEnglishFile;document.getElementById("englishAnother").onclick=chooseEnglishFile;
+document.getElementById("englishLocalFile").onchange=e=>{const f=e.target.files?.[0];e.target.value="";if(f)openBook(null,"english",f)};
+document.getElementById("englishSample").onclick=()=>openBook("./"+encodeURIComponent("The_Gift_of_the_Magi_LibriVox_v3_Japanese (1).epub"),"english");
+document.getElementById("englishVocabulary").onclick=()=>{const el=document.getElementById("englishLandingWords");el.hidden=!el.hidden;if(el.hidden)return;el.replaceChildren();const words=studyRead("words");if(!Object.keys(words).length)el.textContent="単語帳はまだ空です。本文の辞書検索から登録できます。";else for(const [w,m] of Object.entries(words)){const entry=document.createElement("details"),heading=document.createElement("summary"),value=document.createElement("p");heading.textContent=w;value.textContent=m;entry.append(heading,value);el.append(entry)}};
+if(new URLSearchParams(location.search).get("reader")==="english")showEnglishLanding();</script></body>
 </html>
