@@ -146,7 +146,7 @@ async function loadLibrary() {
 }
 
 async function englishStart(bytes){
- try{const z=await JSZip.loadAsync(bytes),p=new DOMParser(),parse=t=>p.parseFromString(t,"application/xml"),tags=(d,n)=>[...d.getElementsByTagNameNS("*",n)];const c=parse(await z.file("META-INF/container.xml").async("string")),path=tags(c,"rootfile")[0].getAttribute("full-path"),opf=parse(await z.file(path).async("string"));const items=new Map(tags(opf,"item").map(i=>[i.getAttribute("id"),i]));const base=path.split("/").slice(0,-1);for(const ref of tags(opf,"itemref")){const item=items.get(ref.getAttribute("idref"));if(!item||ref.getAttribute("linear")==="no")continue;const href=item.getAttribute("href");if(!href||/cover|titlepage|nav|toc/i.test(href))continue;const parts=[...base];for(const piece of href.split("/")){if(piece==="..")parts.pop();else if(piece!==".")parts.push(decodeURIComponent(piece))}const f=z.file(parts.join("/"));if(!f)continue;const d=parse(await f.async("string")),body=tags(d,"body")[0];if(!body)continue;const t=body.textContent.trim();if((t.match(/[A-Za-z]+/g)||[]).length>=50)return href} }catch(e){console.warn("English initial page detection",e)}return undefined
+ try{const z=await JSZip.loadAsync(bytes),p=new DOMParser(),parse=t=>p.parseFromString(t,"application/xml"),tags=(d,n)=>[...d.getElementsByTagNameNS("*",n)];const c=parse(await z.file("META-INF/container.xml").async("string")),path=tags(c,"rootfile")[0].getAttribute("full-path"),opf=parse(await z.file(path).async("string"));const items=new Map(tags(opf,"item").map(i=>[i.getAttribute("id"),i]));const base=path.split("/").slice(0,-1);let fallback;for(const ref of tags(opf,"itemref")){const item=items.get(ref.getAttribute("idref"));if(!item||ref.getAttribute("linear")==="no")continue;const href=item.getAttribute("href");if(!href||/cover|titlepage|nav|toc/i.test(href))continue;const parts=[...base];for(const piece of href.split("/")){if(piece==="..")parts.pop();else if(piece!==".")parts.push(decodeURIComponent(piece))}const f=z.file(parts.join("/"));if(!f)continue;const d=parse(await f.async("string")),body=tags(d,"body")[0];if(!body)continue;const t=body.textContent.trim();const heading=[...tags(d,"title"),...tags(d,"h1"),...tags(d,"h2")].map(e=>e.textContent).join(" ");if(/学習ガイド|学習の手引き|learning[ _-]*guide|study[ _-]*guide|guide/i.test(href+" "+heading))return href;if(!fallback&&(t.match(/[A-Za-z]+/g)||[]).length>=50)fallback=href} return fallback;}catch(e){console.warn("English initial page detection",e)}return undefined
 }
 async function openBook(url,genre="other") {
   setPageDirection(genre==="modern");
@@ -214,7 +214,10 @@ async function openBook(url,genre="other") {
     });
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(genre==="english"){
-      const start=await englishStart(bytes);
+      const nav=await book.loaded.navigation;
+      const flatten=items=>items.flatMap(i=>[i,...flatten(i.subitems||[])]);
+      const guide=flatten(nav?.toc||[]).find(i=>/学習ガイド|学習の手引き|learning[ _-]*guide|study[ _-]*guide/i.test(i.label||""));
+      const start=guide?.href || await englishStart(bytes);
       try{await rendition.display(start || book.spine.first()?.href);}catch(error){console.warn("Initial English display",error);await rendition.display();}
     }else await rendition.display();
 
