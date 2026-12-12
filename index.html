@@ -82,7 +82,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 @keyframes paperInRight{0%{transform:perspective(2200px) translateX(3%) rotateY(20deg);opacity:.12;filter:brightness(.97)}100%{transform:perspective(2200px) translateX(0) rotateY(0);opacity:1;filter:brightness(1)}}
 @keyframes paperInLeft{0%{transform:perspective(2200px) translateX(-3%) rotateY(-20deg);opacity:.12;filter:brightness(.97)}100%{transform:perspective(2200px) translateX(0) rotateY(0);opacity:1;filter:brightness(1)}}
 .paper-turning{pointer-events:none!important;box-shadow:0 6px 22px #00000012!important;will-change:transform,opacity,filter}
-</style><style>#pageSurface{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:stretch;max-width:1200px;margin:auto}#pageSurface #viewer{width:100%;min-width:0}#pageSurface .pageEdge{border:0;background:#edf3ef;color:#234139;cursor:pointer;font-size:30px;padding:0;z-index:2;border-radius:8px}#pageSurface .pageEdge:hover{background:#d7e7dc}#pageSurface .pageEdge:disabled{opacity:.5}#pageSurface #viewer{transform-style:flat;backface-visibility:visible}#reader{perspective:none}#pageSurface.paper-glow:after{content:"";position:absolute;inset:0 32px;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent,#ecdfc060,transparent);animation:paperSweep .45s ease-out both}@keyframes paperSweep{from{opacity:1;transform:translateX(-12%)}to{opacity:0;transform:translateX(12%)}}@media(max-width:600px){#pageSurface{grid-template-columns:24px minmax(0,1fr) 24px}}</style></head>
+</style><style>#pageSurface{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:stretch;max-width:1200px;margin:auto}#pageSurface #viewer{width:100%;min-width:0}#pageSurface .pageEdge{border:0;background:#edf3ef;color:#234139;cursor:pointer;font-size:30px;padding:0;z-index:2;border-radius:8px}#pageSurface .pageEdge:hover{background:#d7e7dc}#pageSurface .pageEdge:disabled{opacity:.5}#pageSurface #viewer{transform-style:flat;backface-visibility:visible}#reader{perspective:none}#pageSurface.paper-glow:after{content:"";position:absolute;inset:0 32px;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent,#ecdfc060,transparent);animation:paperSweep .45s ease-out both}@keyframes paperSweep{from{opacity:1;transform:translateX(-12%)}to{opacity:0;transform:translateX(12%)}}@media(max-width:600px){#pageSurface{grid-template-columns:24px minmax(0,1fr) 24px}}</style><style>.rp-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.rp-controls button,.rp-controls select,#rpPanel button,#rpPanel input,#rpPanel textarea{font:inherit;padding:7px;border:1px solid #a9bdb1;border-radius:6px;background:white;color:#244139}#rpPanel{border-top:1px solid #c4d7cb;padding-top:12px}#rpPanel p{overflow-wrap:anywhere}#rpPanel textarea{display:block;width:100%;min-height:65px;box-sizing:border-box}#rpPanel button{margin:4px}#rpStatus{margin:6px 0;font-size:.9rem}body.rp-focus header,body.rp-focus #readerTitle,body.rp-focus #toolbar{display:none}body.rp-focus #viewer{height:82vh}#reader:fullscreen{overflow:auto;background:#f3f6f3;padding:12px}#rpProgress{vertical-align:middle;max-width:45vw}</style></head>
 
 <body>
 
@@ -106,7 +106,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
   <button data-genre="english" onclick="document.getElementById('dictPanel').hidden=false;document.getElementById('dictWord').focus()">英和辞書</button>
   <button data-genre="classic" onclick="openKogo()">古語辞典</button>
   <span id="speechStatus" role="status" aria-live="polite"></span>
-</div>
+</div><details id="readerPlus" style="margin:8px 0;background:#f7faf8;border:1px solid #cad9d1;border-radius:10px;padding:12px"><summary style="cursor:pointer;font-weight:700">読書・学習ツール ＋</summary><div class="rp-controls"><button id="rpSearch">全文検索</button><button id="rpHighlight">選択箇所にマーカー</button><button id="rpNote">選択箇所にメモ</button><button id="rpNotes">マーカー・メモ一覧</button><button id="rpReadSelection">選択箇所朗読</button><button id="rpPause">朗読一時停止／再開</button><button id="rpFullscreen">全画面</button><button id="rpFocus">集中モード</button><button id="rpExport">学習記録を保存</button><button data-genre="english" id="rpQuiz">英単語復習</button><button id="rpCopy">選択文字コピー</button></div><div class="rp-controls"><label>背景 <select id="rpTheme"><option value="light">白</option><option value="sepia">紙色</option><option value="dark">夜間</option></select></label><label>書体 <select id="rpFont"><option value="default">本の書体</option><option value="serif">明朝・セリフ</option><option value="sans-serif">ゴシック</option></select></label><label>行間 <select id="rpLine"><option value="default">本の設定</option><option value="1.5">標準</option><option value="1.9">広め</option><option value="2.3">さらに広く</option></select></label><label>マーカー色 <select id="rpColor"><option value="#f2ce47">黄</option><option value="#78c9a7">緑</option><option value="#80b9ee">青</option><option value="#e9a1bc">桃</option></select></label><button id="rpReset">表示を初期化</button></div><div class="rp-controls"><label>本文区画 <input type="range" id="rpProgress" min="0" max="0" value="0" disabled></label><output id="rpPercent">—</output><span id="rpTime"></span></div><p id="rpStatus" role="status" aria-live="polite"></p><div id="rpPanel" hidden></div></details>
 <div id="dictPanel" hidden>
   <strong>英和辞書</strong> <input id="dictWord" aria-label="英単語" placeholder="英単語を入力" />
   <button onclick="lookupDictionary()">検索</button><button onclick="saveStudyWord()">☆ 単語帳へ</button><button onclick="pronounceDictionary()">🔊 発音</button><button onclick="document.getElementById('dictPanel').hidden=true">閉じる</button>
@@ -258,6 +258,7 @@ function installPageGestures(doc){
 }
 
 async function openBook(url,genre="other",localFile=null) {
+ readerPlusClose();
  document.getElementById("englishLanding").hidden=true;
  studyBookURL=localFile?"local:"+localFile.name+":"+localFile.size+":"+localFile.lastModified:url;previousStudyLocation=studyRead("readingHistory")[studyBookURL];document.getElementById("studyReader").hidden=true;
   setPageDirection(genre==="modern");
@@ -265,7 +266,7 @@ async function openBook(url,genre="other",localFile=null) {
   reader.dataset.genre=genre;
   document.getElementById("dictPanel").hidden=true;
   document.getElementById("jpPanel").hidden=true;
-  document.getElementById("pageFeedback").textContent="左右の矢印・画面端クリック・スワイプでページ送りします（改訂版36）";
+  document.getElementById("pageFeedback").textContent="左右の矢印・画面端クリック・スワイプでページ送りします（Reader Plus）";
   document.getElementById("readerTitle").textContent=genre==="english"?"英語文学リーダー":genre==="classic"?"古典EPUBリーダー":genre==="modern"?"梶井基次郎全集":"電子書籍リーダー";
   document.getElementById("kogoPanel").hidden=true;
   stopSpeech();
@@ -296,9 +297,10 @@ async function openBook(url,genre="other",localFile=null) {
 
     lastPageLocation=null;spineCursor=0;spineSequence=Array.from(book.spine.spineItems||book.spine.items||[]);renderedHref="";
     rendition.on("rendered",(section)=>{markSpine(section?.href,section?.index)});
-    rendition.on("relocated",loc=>{lastPageLocation=loc;markSpine(loc?.start?.href,loc?.start?.index);stopSpeech()});
+    rendition.on("relocated",loc=>{lastPageLocation=loc;markSpine(loc?.start?.href,loc?.start?.index);stopSpeech();readerPlusProgress()});
  rendition.on("relocated",loc=>{if(loc?.start?.cfi){const h=studyRead("readingHistory");h[studyBookURL]={cfi:loc.start.cfi,href:loc.start.href,date:new Date().toISOString()};studyWrite("readingHistory",h)}});
     rendition.hooks.content.register(contents => {
+      readerPlusContent(contents);
       const doc = contents.document;
       installPageGestures(doc);
       let selectTimer;
@@ -353,7 +355,7 @@ async function openBook(url,genre="other",localFile=null) {
       if (this.value) rendition.display(this.value);
     };
 
-    renderPageFeedback("表示中");status.textContent = "";
+    readerPlusOpened();renderPageFeedback("表示中");status.textContent = "";
 
   } catch (error) {
     status.textContent = "書籍の読み込みに失敗しました：" + (error.message || error);
@@ -368,6 +370,7 @@ function resizeFont(amount) {
 }
 
 function goHome() {
+ readerPlusClose();
  document.getElementById("studyReader").hidden=true;
   stopSpeech();
   if (book) book.destroy();
@@ -565,5 +568,42 @@ document.getElementById("englishOpenFile").onclick=chooseEnglishFile;document.ge
 document.getElementById("englishLocalFile").onchange=e=>{const f=e.target.files?.[0];e.target.value="";if(f)openBook(null,"english",f)};
 document.getElementById("englishSample").onclick=()=>openBook("./"+encodeURIComponent("The_Gift_of_the_Magi_LibriVox_v3_Japanese (1).epub"),"english");
 document.getElementById("englishVocabulary").onclick=()=>{const el=document.getElementById("englishLandingWords");el.hidden=!el.hidden;if(el.hidden)return;el.replaceChildren();const words=studyRead("words");if(!Object.keys(words).length)el.textContent="単語帳はまだ空です。本文の辞書検索から登録できます。";else for(const [w,m] of Object.entries(words)){const entry=document.createElement("details"),heading=document.createElement("summary"),value=document.createElement("p");heading.textContent=w;value.textContent=m;entry.append(heading,value);el.append(entry)}};
-if(new URLSearchParams(location.search).get("reader")==="english")showEnglishLanding();</script></body>
+if(new URLSearchParams(location.search).get("reader")==="english")showEnglishLanding();</script><script>
+const rp=id=>document.getElementById(id);let rpSelection=null,rpSession=0,rpSearchGeneration=0,rpQuizIndex=0,rpQuizWords=[],rpQuizCorrect=0,rpActiveMarks=new Set();
+function rpTell(t){rp("rpStatus").textContent=t}
+function rpPanel(title){const p=rp("rpPanel");p.hidden=false;p.replaceChildren();const h=document.createElement("h3");h.textContent=title;const close=document.createElement("button");close.textContent="閉じる";close.onclick=()=>p.hidden=true;p.append(h,close);return p}
+function rpButton(t,fn){const b=document.createElement("button");b.textContent=t;b.onclick=fn;return b}
+function rpText(p,t){const x=document.createElement("p");x.textContent=t;p.append(x);return x}
+function rpSettings(){return studyRead("plus-settings")}
+function rpApply(){if(!rendition)return;const t=rp("rpTheme").value,f=rp("rpFont").value,l=rp("rpLine").value,c={light:["#fff","#202a25"],sepia:["#f5ecd9","#483a27"],dark:["#171d22","#e2e8eb"]}[t]||["#fff","#202a25"];try{rendition.themes.override("background-color",c[0],true);rendition.themes.override("color",c[1],true);if(f==="default")rendition.themes.remove("font-family");else rendition.themes.override("font-family",f,true);if(l==="default")rendition.themes.remove("line-height");else rendition.themes.override("line-height",l,true);rp("viewer").style.background=c[0];studyWrite("plus-settings",{theme:t,font:f,line:l,color:rp("rpColor").value})}catch(e){rpTell("表示設定を適用できませんでした："+e.message)}}
+function readerPlusProgress(){const n=spineSequence.length;rp("rpProgress").max=Math.max(0,n-1);rp("rpProgress").disabled=n<2;rp("rpProgress").value=spineCursor;rp("rpPercent").textContent=n?"本文区画 "+(spineCursor+1)+"/"+n+"（"+Math.round((spineCursor+1)/n*100)+"%）":"—"}
+function readerPlusContent(contents){const doc=contents.document;const capture=()=>{try{const sel=doc.getSelection();if(!sel||sel.isCollapsed)return;const text=sel.toString().trim();if(!text)return;rpSelection={text:text.slice(0,4000),cfi:contents.cfiFromRange(sel.getRangeAt(0)),href:renderedHref}}catch{}};doc.addEventListener("selectionchange",capture);doc.addEventListener("pointerup",capture);doc.addEventListener("keyup",capture);doc.addEventListener("keydown",rpKeys)}
+function rpKeys(e){if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.("input,textarea,select,button,[contenteditable]")||reader.hidden)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turnPage(e.key==="ArrowLeft"?"left":"right")}else if(e.key==="Escape"&&document.body.classList.contains("rp-focus"))rpFocus(false)}
+document.addEventListener("keydown",rpKeys);
+function rpMarks(){return studyRead("plus-annotations")[studyBookURL]||[]}
+function rpSaveMarks(a){const all=studyRead("plus-annotations");all[studyBookURL]=a;return studyWrite("plus-annotations",all)}
+function rpPaint(m){if(!rendition||!m.cfi||rpActiveMarks.has(m.cfi))return;try{rendition.annotations.highlight(m.cfi,{id:m.id},()=>rpListNotes(),"rp-mark",{fill:m.color,"fill-opacity":"0.38","mix-blend-mode":"multiply"});rpActiveMarks.add(m.cfi)}catch(e){console.warn("Annotation",e)}}
+function rpAdd(note){if(!rpSelection?.cfi){rpTell("本文をなぞって文字を選択してください。");return}const a=rpMarks(),old=a.find(m=>m.cfi===rpSelection.cfi),m=old||{id:Date.now()+"-"+Math.random().toString(36).slice(2),...rpSelection,date:new Date().toISOString()};m.color=rp("rpColor").value;if(note!==undefined)m.note=note;if(!old)a.push(m);if(!rpSaveMarks(a)){rpTell("保存できませんでした。");return}if(rpActiveMarks.has(m.cfi)){try{rendition.annotations.remove(m.cfi,"highlight")}catch{}rpActiveMarks.delete(m.cfi)}rpPaint(m);rpTell("保存しました。")}
+function rpListNotes(){const p=rpPanel("マーカー・メモ");const a=rpMarks();if(!a.length)rpText(p,"登録はまだありません。");for(const m of a){const row=document.createElement("div");row.style.cssText="border-bottom:1px solid #d6e1da;padding:8px";const q=rpText(row,m.text);q.style.borderLeft="5px solid "+m.color;q.style.paddingLeft="8px";if(m.note)rpText(row,m.note);row.append(rpButton("本文へ",()=>rendition?.display(m.cfi)),rpButton("削除",()=>{if(!rpSaveMarks(a.filter(x=>x.id!==m.id)))return;try{rendition.annotations.remove(m.cfi,"highlight")}catch{}rpActiveMarks.delete(m.cfi);rpListNotes()}));p.append(row)}}
+function rpNote(){if(!rpSelection?.cfi){rpTell("本文をなぞって文字を選択してください。");return}const p=rpPanel("読書メモ"),selection={...rpSelection};rpText(p,selection.text);const note=document.createElement("textarea");note.placeholder="気づいたこと、意味、感想など";note.value=rpMarks().find(x=>x.cfi===selection.cfi)?.note||"";p.append(note,rpButton("保存",()=>{rpSelection=selection;rpAdd(note.value);rpListNotes()}))}
+async function rpSearchBook(query,p,output){const token=++rpSearchGeneration,source=book,sequence=[...spineSequence],q=query.trim().toLocaleLowerCase();output.replaceChildren();if(!q){rpText(output,"検索語を入力してください。");return}rpText(output,"検索中…");let count=0,failed=0;for(const [i,section] of sequence.entries()){if(token!==rpSearchGeneration||source!==book)return;try{const doc=await source.load(section.href||section.url);if(token!==rpSearchGeneration||source!==book)return;const body=doc?.querySelector?.("body")||doc?.documentElement;if(!body)continue;const copy=body.cloneNode(true);copy.querySelectorAll("script,style,rt,rp").forEach(e=>e.remove());const t=copy.textContent.replace(/\s+/g," ").trim(),pos=t.toLocaleLowerCase().indexOf(q);if(pos>=0){if(count===0)output.replaceChildren();count++;const excerpt=t.slice(Math.max(0,pos-45),Math.min(t.length,pos+query.length+65));output.append(rpButton("区画 "+(i+1)+"：…"+excerpt+"…",()=>rendition?.display(section.href)));if(count>=100)break}}catch{failed++}}if(token!==rpSearchGeneration)return;if(!count)output.replaceChildren();rpText(output,count+" 区画で一致"+(count>=100?"（最大100件）":"")+(failed?" ／ "+failed+" 区画を取得できませんでした":""))}
+function rpSearch(){const p=rpPanel("書籍内全文検索"),input=document.createElement("input"),result=document.createElement("div");input.type="search";input.placeholder="検索する文字・単語";p.append(input,rpButton("検索",()=>rpSearchBook(input.value,p,result)),result);input.onkeydown=e=>{if(e.key==="Enter")rpSearchBook(input.value,p,result)};input.focus()}
+function rpFocus(on){document.body.classList.toggle("rp-focus",on);rp("rpFocus").textContent=on?"集中モード解除":"集中モード";setTimeout(()=>{try{rendition?.resize()}catch{}},100)}
+function rpRecordTime(){if(!rpSession)return;const now=Date.now(),a=studyRead("plus-time");a[studyBookURL]=(a[studyBookURL]||0)+Math.max(0,Math.floor((now-rpSession)/1000));studyWrite("plus-time",a);rpSession=now}
+function readerPlusClose(){rpRecordTime();rpSession=0;rpSearchGeneration++;rpSelection=null;rpActiveMarks.clear();rpFocus(false);rp("rpPanel").hidden=true;rpTell("")}
+function readerPlusOpened(){const a=rpSettings();for(const [id,k] of [["rpTheme","theme"],["rpFont","font"],["rpLine","line"],["rpColor","color"]])if(a[k])rp(id).value=a[k];rpApply();rpMarks().forEach(rpPaint);rpSession=Date.now();readerPlusProgress();rpTell("矢印キーでもページ送りできます。")}
+setInterval(()=>{if(!rpSession||reader.hidden)return;const a=studyRead("plus-time"),sec=(a[studyBookURL]||0)+Math.floor((Date.now()-rpSession)/1000);rp("rpTime").textContent="閲覧時間 約"+Math.floor(sec/60)+"分";if(sec%60<5)rpRecordTime()},5000);
+window.addEventListener("pagehide",rpRecordTime);
+function rpExport(){rpRecordTime();const data={book:studyBookURL,annotations:rpMarks(),bookmarks:studyRead("marks")[studyBookURL]||[],vocabulary:studyRead("words"),readingSeconds:studyRead("plus-time")[studyBookURL]||0};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="reading-study.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function rpQuiz(){rpQuizWords=Object.entries(studyRead("words")).sort(()=>Math.random()-.5);rpQuizIndex=0;rpQuizCorrect=0;rpQuizShow()}
+function rpQuizShow(){const p=rpPanel("英単語復習");if(!rpQuizWords.length){rpText(p,"単語帳に単語を登録してください。");return}if(rpQuizIndex>=rpQuizWords.length){rpText(p,"覚えていた単語："+rpQuizCorrect+" / "+rpQuizWords.length);p.append(rpButton("もう一度",rpQuiz));return}const [w,m]=rpQuizWords[rpQuizIndex];rpText(p,(rpQuizIndex+1)+"/"+rpQuizWords.length+"　"+w);const a=rpText(p,m);a.hidden=true;const answer=rpButton("意味を見る",()=>{a.hidden=false;yes.disabled=no.disabled=false});const yes=rpButton("覚えた",()=>{rpQuizCorrect++;rpQuizIndex++;rpQuizShow()}),no=rpButton("もう一度復習",()=>{rpQuizIndex++;rpQuizShow()});yes.disabled=no.disabled=true;p.append(answer,yes,no)}
+rp("rpSearch").onclick=rpSearch;rp("rpHighlight").onclick=()=>rpAdd();rp("rpNote").onclick=rpNote;rp("rpNotes").onclick=rpListNotes;rp("rpExport").onclick=rpExport;rp("rpQuiz").onclick=rpQuiz;rp("rpFocus").onclick=()=>rpFocus(!document.body.classList.contains("rp-focus"));
+rp("rpFullscreen").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await reader.requestFullscreen()}catch{rpTell("このブラウザは全画面表示に対応していません。")}};
+rp("rpReadSelection").onclick=()=>{if(!rpSelection?.text||!window.speechSynthesis){rpTell("文字を選択してください。");return}stopSpeech();const u=new SpeechSynthesisUtterance(rpSelection.text);u.lang=reader.dataset.genre==="english"?"en-US":"ja-JP";u.rate=Number(document.getElementById("speechRate").value);lastUtterance=u;speechSynthesis.speak(u)};
+rp("rpPause").onclick=()=>{if(!window.speechSynthesis)return;if(speechSynthesis.paused)speechSynthesis.resume();else if(speechSynthesis.speaking)speechSynthesis.pause()};
+rp("rpCopy").onclick=async()=>{try{if(!rpSelection?.text)throw Error();await navigator.clipboard.writeText(rpSelection.text);rpTell("コピーしました")}catch{rpTell("文字を選択するか、ブラウザのコピー機能をご利用ください")}};
+for(const id of ["rpTheme","rpFont","rpLine","rpColor"])rp(id).onchange=rpApply;
+rp("rpReset").onclick=()=>{rp("rpTheme").value="light";rp("rpFont").value=rp("rpLine").value="default";rpApply();if(rendition){fontSize=100;rendition.themes.fontSize("100%")}};
+rp("rpProgress").onchange=()=>{const x=spineSequence[Number(rp("rpProgress").value)];if(x&&rendition)rendition.display(x.href)};
+</script></body>
 </html>
