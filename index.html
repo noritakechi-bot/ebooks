@@ -212,7 +212,8 @@ async function loadLibrary() {
  const math=genreSection("math","数学","数・図形・関数・確率を読んで、動かして学ぶ");
  cardTo(math,"数学事典 — 数学の世界を読む・動かす・学ぶ","12項目｜図解・実験・確認クイズ",null,"./math.html");
  const other=genreSection("other","その他の書籍","汎用EPUBリーダー");
- cardTo(classic,"枕草子","専用HTMLビューア｜写本拡大・古語辞典",null,"./makura.html");
+ cardTo(classic,"枕草子（HTML対照版）","専用HTMLビューア｜写本拡大・古語辞典",null,"./makura.html");
+ cardTo(classic,"枕草子（EPUB版）","読書・学習ツール ＋｜マーカー・全文検索・朗読",()=>openBook("./Makura_no_Soshi_Large_Image.epub","classic"));
  cardTo(geography,"日本地図 47都道府県 学習版","専用HTMLビューア｜拡大・全画面・クイズ",null,"./nihon-chizu.html");
  cardTo(modern,"梶井基次郎全集","国語辞典・日本語朗読｜EPUBで読む",()=>openBook("./Kajii_Motojiro_Zenshu.epub","modern"));
  cardTo(english,"English EPUB Reader","手持ちのEPUB・英和辞典・単語帳・読み上げ",null,"./?reader=english");
