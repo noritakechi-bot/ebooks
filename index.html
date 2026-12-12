@@ -217,7 +217,7 @@ async function loadLibrary() {
  cardTo(geography,"日本地図 47都道府県 学習版","専用HTMLビューア｜拡大・全画面・クイズ",null,"./nihon-chizu.html");
  cardTo(modern,"梶井基次郎全集","国語辞典・日本語朗読｜EPUBで読む",()=>openBook("./Kajii_Motojiro_Zenshu.epub","modern"));
 
- cardTo(english,"賢者の贈り物 — The Gift of the Magi","英和辞典・発音・朗読｜英語専用読書モード",()=>openBook("./"+encodeURIComponent("The_Gift_of_the_Magi_LibriVox_v3_Japanese (1).epub"),"english"));
+ cardTo(english,"賢者の贈り物","The Gift of the Magi｜英和辞典・発音・朗読",()=>openBook("./"+encodeURIComponent("The_Gift_of_the_Magi_LibriVox_v3_Japanese (1).epub"),"english"));
  refreshShelves();
  status.textContent="追加教材を確認中…";
  try{
@@ -227,11 +227,12 @@ async function loadLibrary() {
  for(const file of files.filter(f=>f.type==="file"&&/\.epub$/i.test(f.name))){
  const url="./"+encodeURIComponent(file.name), name=file.name.replace(/\.epub$/i,"").replace(/_/g," ");
  if(/makura|nihon.chizu|Japan_Long_Term_Statistics/i.test(file.name))continue;
- else if(/gift.of.the.magi/i.test(file.name))continue;
+ else if(/gift[\s_.-]*of[\s_.-]*the[\s_.-]*magi|賢者の贈り物/i.test(file.name))continue;
  else if(/kajii_motojiro_zenshu/i.test(file.name))continue;
  else cardTo(other,name,"EPUBで読む",()=>openBook(url,"other"));
  }
  if(!other.children.length)document.getElementById("other").hidden=true;
+ while(english.children.length>1)english.lastElementChild.remove();
  status.textContent="";
  }catch(e){status.textContent="EPUB一覧を取得できませんでした。専用HTML版は利用できます。"}
  document.querySelectorAll("#library .genre").forEach(s=>s.dataset.empty=String(!s.querySelector(".book")));refreshShelves();
