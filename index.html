@@ -94,7 +94,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#d7f3ff 0%,transparent 42%),ra
 <div id="toolbar">
   <button onclick="goHome()">書籍一覧</button><button data-genre="english" id="englishAnother">別のEPUBを開く</button>
   <button id="pageLeft" >◀ 前へ</button>
-  <button id="pageRight" >次へ ▶</button><button id="sectionPrev">前の区画</button><button id="sectionNext">次の区画</button><label style="font-size:.85rem"><input type="checkbox" id="edgeTap" checked> 画面端タップ</label><span id="gestureHint" style="font-size:.8rem;color:#55736a">左右スワイプでページ送り</span><label style="font-size:.85rem"><input type="checkbox" id="paperAnimation" checked> 紙のページめくり</label>
+  <button id="pageRight" >次へ ▶</button><button id="sectionPrev">前の区画</button><button id="sectionNext">次の区画</button>
   <button onclick="saveReaderMark()">☆ しおり</button><button onclick="showReaderStudy('marks')">しおり・履歴</button><button data-genre="english" onclick="showReaderStudy('words')">単語帳</button><button onclick="resizeFont(-10)">A−</button>
   <button onclick="resizeFont(10)">A＋</button>
   <select id="toc" aria-label="目次"></select>
@@ -126,7 +126,7 @@ let fontSize = 100;
 let pageRTL=false;
 let turningPage=false;
 function paperTurn(sheet,side,phase){
- if(!sheet||!document.getElementById("paperAnimation")?.checked)return null;
+ if(!sheet)return null;
  const old=phase==="out",right=side==="right",name="paper"+(old?"Out":"In")+(right?"Right":"Left"),ms=old?270:420;
  sheet.classList.add("paper-turning");
  sheet.style.animation="none";void sheet.offsetWidth;
@@ -163,7 +163,7 @@ async function turnPage(side,forceSection=false){
  if(!moved)moved=await sectionMove();
  if(failed&&!moved&&adjacent)throw Error("ページ移動に応答がありません");
  }
- if(moved&&r===rendition&&serial===turnSerial){status.textContent="";renderPageFeedback("ページ移動完了");if(document.getElementById("paperAnimation")?.checked){const surface=document.getElementById("pageSurface");surface.classList.remove("paper-glow");void surface.offsetWidth;surface.classList.add("paper-glow");setTimeout(()=>surface.classList.remove("paper-glow"),500)}}
+ if(moved&&r===rendition&&serial===turnSerial){status.textContent="";renderPageFeedback("ページ移動完了");{const surface=document.getElementById("pageSurface");surface.classList.remove("paper-glow");void surface.offsetWidth;surface.classList.add("paper-glow");setTimeout(()=>surface.classList.remove("paper-glow"),500)}}
  }catch(e){status.textContent="ページ移動に失敗しました："+e.message;renderPageFeedback(status.textContent+"（区画送りもお試しください）")}
  finally{turningPage=false;left.disabled=right.disabled=false}
 }
@@ -251,10 +251,10 @@ function installPageGestures(doc){
  doc.addEventListener("touchcancel",()=>{start=null},{passive:true});
  doc.addEventListener("touchend",e=>{const a=start;start=null;if(!a||interactive(e)||selected()||e.touches.length)return;const t=[...e.changedTouches].find(t=>t.identifier===a.id);if(!t)return;const dx=t.clientX-a.x,dy=t.clientY-a.y,elapsed=Date.now()-a.time;let side=null;
  if(elapsed<850&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)side=dx<0?"right":"left";
- else if(document.getElementById("edgeTap")?.checked&&elapsed<250&&Math.abs(dx)<10&&Math.abs(dy)<10){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;if(t.clientX<w*.12)side="left";else if(t.clientX>w*.88)side="right"}
+ else if(true&&elapsed<250&&Math.abs(dx)<10&&Math.abs(dy)<10){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;if(t.clientX<w*.12)side="left";else if(t.clientX>w*.88)side="right"}
  if(side){if(e.cancelable)e.preventDefault();ignoreClickUntil=Date.now()+500;turnPage(side)}
  },{passive:false,capture:true});
- doc.addEventListener("click",e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();return}if(document.getElementById("edgeTap")?.checked&&!interactive(e)&&!selected()){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;const side=e.clientX<w*.10?"left":e.clientX>w*.90?"right":null;if(side){e.preventDefault();e.stopImmediatePropagation();turnPage(side)}}},true);
+ doc.addEventListener("click",e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();return}if(true&&!interactive(e)&&!selected()){const w=doc.documentElement.clientWidth||doc.defaultView.innerWidth;const side=e.clientX<w*.10?"left":e.clientX>w*.90?"right":null;if(side){e.preventDefault();e.stopImmediatePropagation();turnPage(side)}}},true);
 }
 
 async function openBook(url,genre="other",localFile=null) {
