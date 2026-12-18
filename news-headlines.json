@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T08:49:35.719422+00:00",
+  "updated": "2026-12-18T15:45:57.004790+00:00",
   "items": [
     {
       "source": "BBC News Japan",
@@ -10,6 +10,11 @@
       "source": "BBC News Japan",
       "title": "バーナム氏、貴族院の廃止を10カ年計画で発表　王室は詳細について確約求める",
       "url": "https://www.bbc.com/japanese/articles/cm2l55w4l1kjo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "フィリピンのドゥテルテ副大統領、罷免され公職追放　2028年大統領選に出られず",
+      "url": "https://www.bbc.com/japanese/articles/cmg4669qnw6xo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
@@ -65,11 +70,6 @@
       "source": "BBC News Japan",
       "title": "トランプ氏、「エプスティーン資料」追加公開法案に拒否権　成立直前に",
       "url": "https://www.bbc.com/japanese/articles/cwlyllq0j004o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "イギリス全世帯がBBC受信料を払う政府計画、国民の反応は？",
-      "url": "https://www.bbc.com/japanese/watch/c6j4rr58zd4jo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
