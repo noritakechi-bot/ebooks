@@ -1,6 +1,11 @@
 {
-  "updated": "2026-12-18T23:42:59.426834+00:00",
+  "updated": "2026-12-19T02:42:12.797930+00:00",
   "items": [
+    {
+      "source": "BBC News Japan",
+      "title": "マンジョーネ被告に拘禁35年以上の量刑　米保険会社CEO殺害",
+      "url": "https://www.bbc.com/japanese/articles/cw7727nry5ddo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "source": "BBC News Japan",
       "title": "「エプスティーン資料」追加公開法が成立、トランプ氏の拒否権覆す　米議会",
@@ -65,11 +70,6 @@
       "source": "BBC News Japan",
       "title": "アウシュヴィッツ生還者の追悼式典、仏極右・国民連合が出席予定　遺族ら批判",
       "url": "https://www.bbc.com/japanese/articles/cm1744e55ew9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "トランプ氏、「エプスティーン資料」追加公開法案に拒否権　成立直前に",
-      "url": "https://www.bbc.com/japanese/articles/cwlyllq0j004o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
