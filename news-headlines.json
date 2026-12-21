@@ -1,15 +1,40 @@
 {
-  "updated": "2026-12-20T23:56:33.829913+00:00",
+  "updated": "2026-12-21T05:39:21.438396+00:00",
   "items": [
     {
       "source": "BBC News Japan",
-      "title": "日本が防衛費を大幅増額　「強い危機感の下」で決定と高市首相",
-      "url": "https://www.bbc.com/japanese/articles/cm9303yzn59lo?at_medium=RSS&at_campaign=rss"
+      "title": "ウクライナがクリミア橋をさらに攻撃、鉄道輸送が停止と",
+      "url": "https://www.bbc.com/japanese/articles/ckreed55djn0o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "レバノン首都で大規模な反政府デモ　ヒズボラ支持者ら武装解除などに抗議",
+      "url": "https://www.bbc.com/japanese/articles/cr3ww6nwd1j0o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "イスラエル、新政権への抗議デモ相次ぐ　暴力に「屈しない」とアイゼンコット首相",
+      "url": "https://www.bbc.com/japanese/articles/c61kk30mwlnko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "ヒズボラ支持者の大規模デモ、レバノン政府に抗議　ベイルート中心部からBBC報告",
+      "url": "https://www.bbc.com/japanese/watch/cke88d005ze9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "オーストラリア内務省にサイバー攻撃、公共機関や企業への影響相次ぐ",
+      "url": "https://www.bbc.com/japanese/articles/cqvgg3kr9x9mo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
       "title": "バーナム英首相、イギリスは「博物館国家」であってはならないと　貴族院廃止の意図説明",
       "url": "https://www.bbc.com/japanese/articles/cqwy4ynnde1zo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "日本が防衛費を大幅増額　「強い危機感の下」で決定と高市首相",
+      "url": "https://www.bbc.com/japanese/articles/cm9303yzn59lo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
@@ -33,6 +58,11 @@
     },
     {
       "source": "BBC News Japan",
+      "title": "ゼレンスキー氏、トランプ氏の主張は「ばかげている」　「ウクライナは和平求めていない」発言に反発",
+      "url": "https://www.bbc.com/japanese/articles/cqy4jj1rjgjmo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
       "title": "バーナム氏、貴族院の廃止を10カ年計画で発表　王室は詳細について確約求める",
       "url": "https://www.bbc.com/japanese/articles/cm2l55w4l1kjo?at_medium=RSS&at_campaign=rss"
     },
@@ -40,36 +70,6 @@
       "source": "BBC News Japan",
       "title": "【解説】 バーナム氏、10カ年計画を発表　どんな内容なのか",
       "url": "https://www.bbc.com/japanese/articles/cqm2550n2555o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "ゼレンスキー氏、トランプ氏の主張は「ばかげている」　「ウクライナは和平求めていない」発言に反発",
-      "url": "https://www.bbc.com/japanese/articles/cqy4jj1rjgjmo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "フィリピンのドゥテルテ副大統領、罷免され公職追放　2028年大統領選に出られず",
-      "url": "https://www.bbc.com/japanese/articles/cmg4669qnw6xo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "中国系移民のNY地下鉄での暴行死、15歳被告の釈放を裁判所が命じる",
-      "url": "https://www.bbc.com/japanese/articles/ck0jxx38y5g6o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "イスラエル砲撃、ゴラン高原の国連平和維持部隊施設に着弾　4人死亡",
-      "url": "https://www.bbc.com/japanese/articles/c6kgrrv0ym3zo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "ウクライナとロシア、最大規模の捕虜交換　米特使が立ち会う",
-      "url": "https://www.bbc.com/japanese/articles/c6z744wqz4y2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "イギリス政府、国内全世帯がBBC受信料を払う新計画発表",
-      "url": "https://www.bbc.com/japanese/articles/cwx2eey573kgo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
