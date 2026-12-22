@@ -1,6 +1,11 @@
 {
-  "updated": "2026-12-21T21:51:29.930178+00:00",
+  "updated": "2026-12-22T03:20:15.415161+00:00",
   "items": [
+    {
+      "source": "BBC News Japan",
+      "title": "AIモデルが指示のない「結婚式」のための仮想世界を作成　米オープンAIが実験を停止",
+      "url": "https://www.bbc.com/japanese/articles/cr899w9nvny7o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "source": "BBC News Japan",
       "title": "ウクライナがクリミア橋をさらに攻撃、鉄道輸送が停止と",
@@ -65,11 +70,6 @@
       "source": "BBC News Japan",
       "title": "マンジョーネ被告に拘禁35年以上の量刑　米保険会社CEO殺害",
       "url": "https://www.bbc.com/japanese/articles/cw7727nry5ddo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "マドゥロ氏失脚に賭けて巨利得た米兵、電信詐欺で有罪　拘束作戦に関与",
-      "url": "https://www.bbc.com/japanese/articles/c6jrer7v937qo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
