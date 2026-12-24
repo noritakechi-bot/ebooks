@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-23T22:55:39.240636+00:00",
+  "updated": "2026-12-24T03:15:09.355682+00:00",
   "items": [
     {
       "source": "BBC News Japan",
-      "title": "ロシアとウクライナが攻撃を激化、クリスマス停戦を目前に",
-      "url": "https://www.bbc.com/japanese/articles/c62kkd87n445o?at_medium=RSS&at_campaign=rss"
+      "title": "クリスマス停戦開始、ウクライナでは直前にロシアの攻撃で16人死亡",
+      "url": "https://www.bbc.com/japanese/articles/cx5yypvjne84o?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
@@ -43,6 +43,11 @@
     },
     {
       "source": "BBC News Japan",
+      "title": "ロシアとウクライナが攻撃を激化、クリスマス停戦を目前に",
+      "url": "https://www.bbc.com/japanese/articles/c62kkd87n445o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
       "title": "意識ない妻を他人にレイプさせ撮影、インターネットで公開……元夫に終身刑　イギリス",
       "url": "https://www.bbc.com/japanese/articles/cm0llw8xwwxxo?at_medium=RSS&at_campaign=rss"
     },
@@ -65,11 +70,6 @@
       "source": "BBC News Japan",
       "title": "グリーンランド首相、アメリカによる拘束を想定していたと　対応策も準備",
       "url": "https://www.bbc.com/japanese/articles/cwx2200g75dlo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "AIモデルが指示のない「結婚式」のための仮想世界を作成　米オープンAIが実験を停止",
-      "url": "https://www.bbc.com/japanese/articles/cr899w9nvny7o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
