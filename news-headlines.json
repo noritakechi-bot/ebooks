@@ -1,10 +1,20 @@
 {
-  "updated": "2027-01-02T03:29:39.930847+00:00",
+  "updated": "2027-01-02T10:51:38.908284+00:00",
   "items": [
     {
       "source": "BBC News Japan",
-      "title": "米・イスラエル、イラン攻撃を再開　イランは反撃を発表",
+      "title": "米・イスラエル、イラン攻撃を再開　核施設が標的とイラン報道",
       "url": "https://www.bbc.com/japanese/articles/cmx22exqp2wvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "キューバ、アメリカが攻撃したドローンは「防衛」用と主張　米当局は脅威と評価",
+      "url": "https://www.bbc.com/japanese/articles/cw4ggr70jne9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "イスラエル軍の攻撃でパレスチナ人20人が死亡、ガザ地区の医療関係者らが証言",
+      "url": "https://www.bbc.com/japanese/articles/cmy88d56l768o?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
@@ -38,13 +48,13 @@
     },
     {
       "source": "BBC News Japan",
-      "title": "インド・カシミールの大規模雪崩、死者が少なくとも60人に",
-      "url": "https://www.bbc.com/japanese/articles/cmr44ng522qqo?at_medium=RSS&at_campaign=rss"
+      "title": "ローマ教皇、チャウチャウの子犬「マックス」を迎え入れる",
+      "url": "https://www.bbc.com/japanese/articles/cmreeqevlrgeo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
-      "title": "ローマ教皇、チャウチャウの子犬「マックス」を迎え入れる",
-      "url": "https://www.bbc.com/japanese/articles/cmreeqevlrgeo?at_medium=RSS&at_campaign=rss"
+      "title": "インド・カシミールの大規模雪崩、死者が少なくとも72人に",
+      "url": "https://www.bbc.com/japanese/articles/cmr44ng522qqo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
@@ -60,16 +70,6 @@
       "source": "BBC News Japan",
       "title": "キューバは「帝国にひざまずかない」とディアス＝カネル大統領、アメリカに対する強硬姿勢崩さず",
       "url": "https://www.bbc.com/japanese/articles/crwyy77x35nyo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "カシミールの村で大規模雪崩　少なくとも31人死亡、数十人が行方不明",
-      "url": "https://www.bbc.com/japanese/articles/cw4gg2455p4do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "米グーグル、最先端AIモデルのコードが盗まれたと発表　クリスマスのハッキング攻撃で",
-      "url": "https://www.bbc.com/japanese/articles/cqgll03enl5wo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
