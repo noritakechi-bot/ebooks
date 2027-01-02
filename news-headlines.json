@@ -1,6 +1,16 @@
 {
-  "updated": "2027-01-01T22:55:38.857394+00:00",
+  "updated": "2027-01-02T03:29:39.930847+00:00",
   "items": [
+    {
+      "source": "BBC News Japan",
+      "title": "米・イスラエル、イラン攻撃を再開　イランは反撃を発表",
+      "url": "https://www.bbc.com/japanese/articles/cmx22exqp2wvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "source": "BBC News Japan",
+      "title": "ウクライナとロシアの年末年始の停戦終了、この期間のロシアの攻撃で6人死亡とウクライナ政府",
+      "url": "https://www.bbc.com/japanese/articles/c6p9928jgn41o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "source": "BBC News Japan",
       "title": "世界各地で2027年が始まる、英ロンドンの祝賀テーマは「希望と一体感」",
@@ -43,13 +53,13 @@
     },
     {
       "source": "BBC News Japan",
-      "title": "キューバは「帝国にひざまずかない」とディアス＝カネル大統領、アメリカに対する強硬姿勢崩さず",
-      "url": "https://www.bbc.com/japanese/articles/crwyy77x35nyo?at_medium=RSS&at_campaign=rss"
+      "title": "ウクライナとロシア、2度目の48時間停戦が始まる",
+      "url": "https://www.bbc.com/japanese/articles/c6qxx44pen0xo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
-      "title": "ウクライナとロシア、2度目の48時間停戦が始まる",
-      "url": "https://www.bbc.com/japanese/articles/c6qxx44pen0xo?at_medium=RSS&at_campaign=rss"
+      "title": "キューバは「帝国にひざまずかない」とディアス＝カネル大統領、アメリカに対する強硬姿勢崩さず",
+      "url": "https://www.bbc.com/japanese/articles/crwyy77x35nyo?at_medium=RSS&at_campaign=rss"
     },
     {
       "source": "BBC News Japan",
@@ -60,16 +70,6 @@
       "source": "BBC News Japan",
       "title": "米グーグル、最先端AIモデルのコードが盗まれたと発表　クリスマスのハッキング攻撃で",
       "url": "https://www.bbc.com/japanese/articles/cqgll03enl5wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "米のキューバ攻撃を中ロが激しく非難、米は反論　国連安保理",
-      "url": "https://www.bbc.com/japanese/articles/c6d992pd583wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "source": "BBC News Japan",
-      "title": "イギリスはアメリカのキューバ攻撃を「支持できない」とバーナム首相",
-      "url": "https://www.bbc.com/japanese/articles/cm622z6evw0zo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
